@@ -130,27 +130,25 @@ class _UserListViewState extends ConsumerState<_UserListView>
               ref.read(userAccountRoleFilterProvider.notifier).state = v,
         ),
         const SizedBox(height: 12),
-        Expanded(
-          child: users.isEmpty
-              ? AppEmptyState(
-                  icon: widget.tab == UserAccountTab.archived
-                      ? Icons.archive_outlined
-                      : Icons.people_outline_rounded,
-                  title: widget.tab == UserAccountTab.archived
-                      ? 'No archived users'
-                      : 'No users found',
-                  message: search.isEmpty
-                      ? widget.tab == UserAccountTab.archived
-                            ? 'Users you archive will appear here.'
-                            : 'Create your first user to get started.'
-                      : 'Try a different search or filter.',
-                )
-              : _UsersTable(
-                  users: users,
-                  isArchivedTab: widget.tab == UserAccountTab.archived,
-                  canManage: canManage,
-                ),
-        ),
+        users.isEmpty
+            ? AppEmptyState(
+                icon: widget.tab == UserAccountTab.archived
+                    ? Icons.archive_outlined
+                    : Icons.people_outline_rounded,
+                title: widget.tab == UserAccountTab.archived
+                    ? 'No archived users'
+                    : 'No users found',
+                message: search.isEmpty
+                    ? widget.tab == UserAccountTab.archived
+                          ? 'Users you archive will appear here.'
+                          : 'Create your first user to get started.'
+                    : 'Try a different search or filter.',
+              )
+            : _UsersTable(
+                users: users,
+                isArchivedTab: widget.tab == UserAccountTab.archived,
+                canManage: canManage,
+              ),
       ],
     );
   }

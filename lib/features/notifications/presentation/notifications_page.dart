@@ -20,8 +20,9 @@ class NotificationsPage extends ConsumerWidget {
     final List<AppNotification> all = ref.watch(appNotificationsProvider);
     final List<UserAccount> users = ref.watch(userAccountsProvider);
 
-    final List<AppNotification> mine = all.where((n) => n.toUserId == me.id).toList(growable: false)
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final List<AppNotification> mine =
+        all.where((n) => n.toUserId == me.id).toList(growable: false)
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     final int unreadCount = mine.where((n) => !n.isRead).length;
 
@@ -47,6 +48,8 @@ class NotificationsPage extends ConsumerWidget {
                   'other in-app events will appear here.',
             )
           : ListView.separated(
+              physics: const NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
               itemCount: mine.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, i) {

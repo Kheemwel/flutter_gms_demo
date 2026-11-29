@@ -42,7 +42,7 @@ class DashboardPage extends ConsumerWidget {
       title: _greeting(me, kind),
       subtitle: _tagline(kind),
       actions: [RolePill(label: kind.label, icon: kind.icon)],
-      child: ListView(
+      child: Column(
         children: [
           if (me.mustChangePassword) ...[
             _MustChangePasswordBanner(),

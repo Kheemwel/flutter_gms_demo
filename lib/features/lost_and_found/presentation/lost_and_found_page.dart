@@ -95,7 +95,7 @@ class _ItemsTabBody extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Expanded(child: ItemTable(tab: tab)),
+        ItemTable(tab: tab),
       ],
     );
   }

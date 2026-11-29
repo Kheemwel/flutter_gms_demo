@@ -39,72 +39,68 @@ class CategoriesTab extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Expanded(
-          child: AppDataTable<OffenseCategory>(
-            columns: [
-              AppDataTableColumn(
-                label: 'Category',
-                sortBy: (c) => c.name.toLowerCase(),
-              ),
-              AppDataTableColumn(
-                label: 'Offenses',
-                numeric: true,
-                sortBy: (c) => ref.read(offenseCountForCategoryProvider(c.id)),
-              ),
-              const AppDataTableColumn(label: ''),
-            ],
-            mobileTileBuilder: (context, c) {
-              final int count = ref.watch(
-                offenseCountForCategoryProvider(c.id),
-              );
-              return ListTile(
-                title: Text(c.name),
-                subtitle: Text('$count offenses'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => _delete(context, ref, c),
-                ),
-              );
-            },
-            emptyState: const AppEmptyState(
-              icon: Icons.category_outlined,
-              title: 'No categories yet',
-              message: 'Add the first one to get started.',
+        AppDataTable<OffenseCategory>(
+          columns: [
+            AppDataTableColumn(
+              label: 'Category',
+              sortBy: (c) => c.name.toLowerCase(),
             ),
-            rows: [
-              for (final c in cats)
-                AppDataRow<OffenseCategory>(
-                  payload: c,
-                  cells: [
-                    Text(c.name),
-                    Text('${ref.watch(offenseCountForCategoryProvider(c.id))}'),
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () async {
-                            final OffenseCategory? updated =
-                                await showOffenseCategoryForm(
-                                  context,
-                                  existing: c,
-                                );
-                            if (updated != null) {
-                              await ref
-                                  .read(offenseCategoriesProvider.notifier)
-                                  .update(updated);
-                            }
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          onPressed: () => _delete(context, ref, c),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-            ],
+            AppDataTableColumn(
+              label: 'Offenses',
+              numeric: true,
+              sortBy: (c) => ref.read(offenseCountForCategoryProvider(c.id)),
+            ),
+            const AppDataTableColumn(label: ''),
+          ],
+          mobileTileBuilder: (context, c) {
+            final int count = ref.watch(offenseCountForCategoryProvider(c.id));
+            return ListTile(
+              title: Text(c.name),
+              subtitle: Text('$count offenses'),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => _delete(context, ref, c),
+              ),
+            );
+          },
+          emptyState: const AppEmptyState(
+            icon: Icons.category_outlined,
+            title: 'No categories yet',
+            message: 'Add the first one to get started.',
           ),
+          rows: [
+            for (final c in cats)
+              AppDataRow<OffenseCategory>(
+                payload: c,
+                cells: [
+                  Text(c.name),
+                  Text('${ref.watch(offenseCountForCategoryProvider(c.id))}'),
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () async {
+                          final OffenseCategory? updated =
+                              await showOffenseCategoryForm(
+                                context,
+                                existing: c,
+                              );
+                          if (updated != null) {
+                            await ref
+                                .read(offenseCategoriesProvider.notifier)
+                                .update(updated);
+                          }
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        onPressed: () => _delete(context, ref, c),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+          ],
         ),
       ],
     );

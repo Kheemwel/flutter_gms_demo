@@ -41,93 +41,91 @@ class ScheduleTagsTab extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Expanded(
-          child: AppDataTable<GuidanceScheduleTag>(
-            columns: [
-              AppDataTableColumn(
-                label: 'Tag',
-                sortBy: (t) => t.tagName.toLowerCase(),
-              ),
-              AppDataTableColumn(
-                label: 'Color',
-                sortBy: (t) => t.color.toLowerCase(),
-              ),
-              AppDataTableColumn(
-                label: 'Events',
-                numeric: true,
-                sortBy: (t) => ref.read(programCountForTagProvider(t.id)),
-              ),
-              const AppDataTableColumn(label: ''),
-            ],
-            mobileTileBuilder: (context, t) {
-              final int count = ref.watch(programCountForTagProvider(t.id));
-              return ListTile(
-                leading: Container(
-                  width: 16,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: Color(t.colorValue),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                title: Text(t.tagName),
-                subtitle: Text('${t.color} • $count events'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => _delete(context, ref, t),
-                ),
-              );
-            },
-            emptyState: const AppEmptyState(
-              icon: Icons.label_outline_rounded,
-              title: 'No tags yet',
-              message: 'Add the first one to get started.',
+        AppDataTable<GuidanceScheduleTag>(
+          columns: [
+            AppDataTableColumn(
+              label: 'Tag',
+              sortBy: (t) => t.tagName.toLowerCase(),
             ),
-            rows: [
-              for (final t in tags)
-                AppDataRow<GuidanceScheduleTag>(
-                  payload: t,
-                  cells: [
-                    Text(t.tagName),
-                    Row(
-                      children: [
-                        Container(
-                          width: 16,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: Color(t.colorValue),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(t.color),
-                      ],
-                    ),
-                    Text('${ref.watch(programCountForTagProvider(t.id))}'),
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () async {
-                            final GuidanceScheduleTag? updated =
-                                await showScheduleTagForm(context, existing: t);
-                            if (updated != null) {
-                              await ref
-                                  .read(guidanceScheduleTagsProvider.notifier)
-                                  .update(updated);
-                            }
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          onPressed: () => _delete(context, ref, t),
-                        ),
-                      ],
-                    ),
-                  ],
+            AppDataTableColumn(
+              label: 'Color',
+              sortBy: (t) => t.color.toLowerCase(),
+            ),
+            AppDataTableColumn(
+              label: 'Events',
+              numeric: true,
+              sortBy: (t) => ref.read(programCountForTagProvider(t.id)),
+            ),
+            const AppDataTableColumn(label: ''),
+          ],
+          mobileTileBuilder: (context, t) {
+            final int count = ref.watch(programCountForTagProvider(t.id));
+            return ListTile(
+              leading: Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: Color(t.colorValue),
+                  borderRadius: BorderRadius.circular(4),
                 ),
-            ],
+              ),
+              title: Text(t.tagName),
+              subtitle: Text('${t.color} • $count events'),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => _delete(context, ref, t),
+              ),
+            );
+          },
+          emptyState: const AppEmptyState(
+            icon: Icons.label_outline_rounded,
+            title: 'No tags yet',
+            message: 'Add the first one to get started.',
           ),
+          rows: [
+            for (final t in tags)
+              AppDataRow<GuidanceScheduleTag>(
+                payload: t,
+                cells: [
+                  Text(t.tagName),
+                  Row(
+                    children: [
+                      Container(
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: Color(t.colorValue),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(t.color),
+                    ],
+                  ),
+                  Text('${ref.watch(programCountForTagProvider(t.id))}'),
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () async {
+                          final GuidanceScheduleTag? updated =
+                              await showScheduleTagForm(context, existing: t);
+                          if (updated != null) {
+                            await ref
+                                .read(guidanceScheduleTagsProvider.notifier)
+                                .update(updated);
+                          }
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        onPressed: () => _delete(context, ref, t),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+          ],
         ),
       ],
     );

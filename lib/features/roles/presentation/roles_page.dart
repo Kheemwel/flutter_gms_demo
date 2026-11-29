@@ -59,25 +59,23 @@ class _RolesPageState extends ConsumerState<RolesPage> {
             onChanged: (String v) => setState(() => _query = v),
           ),
           const SizedBox(height: 12),
-          Expanded(
-            child: filtered.isEmpty
-                ? AppEmptyState(
-                    icon: Icons.shield_outlined,
-                    title: _query.isEmpty
-                        ? 'No roles yet'
-                        : 'No roles match "$_query"',
-                    message: _query.isEmpty
-                        ? 'Create your first role to get started.'
-                        : 'Try a different search term.',
-                  )
-                : _RolesTable(
-                    roles: filtered,
-                    canManage: canManage,
-                    onView: (Role r) => _view(context, r),
-                    onEdit: (Role r) => _openForm(context, existing: r),
-                    onDelete: (Role r) => _delete(context, r),
-                  ),
-          ),
+          filtered.isEmpty
+              ? AppEmptyState(
+                  icon: Icons.shield_outlined,
+                  title: _query.isEmpty
+                      ? 'No roles yet'
+                      : 'No roles match "$_query"',
+                  message: _query.isEmpty
+                      ? 'Create your first role to get started.'
+                      : 'Try a different search term.',
+                )
+              : _RolesTable(
+                  roles: filtered,
+                  canManage: canManage,
+                  onView: (Role r) => _view(context, r),
+                  onEdit: (Role r) => _openForm(context, existing: r),
+                  onDelete: (Role r) => _delete(context, r),
+                ),
         ],
       ),
     );

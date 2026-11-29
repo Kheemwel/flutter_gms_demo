@@ -97,10 +97,11 @@ Goal: the app should be usable on mobile-width viewports (phones and small table
 - [x] **Sidebar collapses on narrow viewports.** Below a breakpoint (~900px), replace the persistent 260px sidebar with either a `Drawer` opened by a hamburger icon in the top bar, or a `NavigationBar` at the bottom. Pick one and be consistent — do not mix.
 - [x] **Top bar adapts.** At mobile widths, collapse the user name + email next to the avatar (hide them, leave the avatar + dropdown). Help and notification icons stay. Hamburger (if using Drawer) gets added to the leading edge.
 - [ ] **Content area expands** to fill the freed-up width when the sidebar collapses.
+- [x] **Responsive page header & whole-page scrolling (`AppPageScaffold` + `AppTabs`)** — `AppPageScaffold` stacks `actions` below the title/subtitle below 600px using `Wrap` and wraps the page body in `SingleChildScrollView`; `AppTabs` renders the active tab directly instead of `TabBarView`, and feature pages/tabs drop vertical `Expanded` wrappers so headers scroll away on small screens without nested-scroll or unbounded-height conflicts.
 
 ### Tables
 
-- [x] **`AppDataTable` supports horizontal scroll + `mobileTileBuilder`** — wraps `DataTable` in horizontal/vertical `SingleChildScrollView`s, switches to a `ListView` via `mobileTileBuilder` below `mobileBreakpoint` (768px), and includes client-side sorting (`sortBy`) + pagination.
+- [x] **`AppDataTable` supports horizontal scroll + `mobileTileBuilder`** — keeps horizontal `SingleChildScrollView` for `DataTable` while delegating vertical scrolling to the page, switches to a `NeverScrollableScrollPhysics` `ListView` via `mobileTileBuilder` below `mobileBreakpoint` (768px), and includes client-side sorting (`sortBy`) + pagination.
 - [x] **Update remaining `AppDataTable` callers** with `sortBy` and `mobileTileBuilder`: `requests_by_status_tab.dart`, `schedule_tags_tab.dart`, `item_table.dart`, `tags_tab.dart`, `categories_tab.dart`, `levels_tab.dart`, `offenses_tab.dart`.
 - [x] **Migrate raw `DataTable` pages to `AppDataTable`**: `roles_page.dart` and `user_accounts_page.dart`.
 

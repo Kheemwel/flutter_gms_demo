@@ -35,80 +35,77 @@ class TagsTab extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Expanded(
-          child: tags.isEmpty
-              ? const AppEmptyState(
-                  icon: Icons.priority_high_rounded,
-                  title: 'No priority tags yet',
-                  message: 'Add the first one to get started.',
-                )
-              : AppDataTable<ItemTag>(
-                  columns: [
-                    AppDataTableColumn(
-                      label: 'Tag',
-                      sortBy: (t) => t.priorityTag.toLowerCase(),
+        tags.isEmpty
+            ? const AppEmptyState(
+                icon: Icons.priority_high_rounded,
+                title: 'No priority tags yet',
+                message: 'Add the first one to get started.',
+              )
+            : AppDataTable<ItemTag>(
+                columns: [
+                  AppDataTableColumn(
+                    label: 'Tag',
+                    sortBy: (t) => t.priorityTag.toLowerCase(),
+                  ),
+                  AppDataTableColumn(
+                    label: 'Expires after',
+                    numeric: true,
+                    sortBy: (t) => t.daysExpired,
+                  ),
+                  AppDataTableColumn(
+                    label: 'Items using it',
+                    numeric: true,
+                    sortBy: (t) => ref.read(itemCountForTagProvider(t.id)),
+                  ),
+                  const AppDataTableColumn(label: ''),
+                ],
+                mobileTileBuilder: (context, t) {
+                  final int count = ref.watch(itemCountForTagProvider(t.id));
+                  return ListTile(
+                    title: Text(t.priorityTag),
+                    subtitle: Text(
+                      'Expires after ${t.daysExpired} day(s) • $count items',
                     ),
-                    AppDataTableColumn(
-                      label: 'Expires after',
-                      numeric: true,
-                      sortBy: (t) => t.daysExpired,
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      onPressed: () => _delete(context, ref, t),
                     ),
-                    AppDataTableColumn(
-                      label: 'Items using it',
-                      numeric: true,
-                      sortBy: (t) => ref.read(itemCountForTagProvider(t.id)),
+                  );
+                },
+                rows: [
+                  for (final t in tags)
+                    AppDataRow<ItemTag>(
+                      payload: t,
+                      cells: [
+                        Text(t.priorityTag),
+                        Text('${t.daysExpired} day(s)'),
+                        Text('${ref.watch(itemCountForTagProvider(t.id))}'),
+                        Row(
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () async {
+                                final ItemTag? updated = await showItemTagForm(
+                                  context,
+                                  existing: t,
+                                );
+                                if (updated != null) {
+                                  await ref
+                                      .read(itemTagsProvider.notifier)
+                                      .update(updated);
+                                }
+                              },
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_outline_rounded),
+                              onPressed: () => _delete(context, ref, t),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    const AppDataTableColumn(label: ''),
-                  ],
-                  mobileTileBuilder: (context, t) {
-                    final int count = ref.watch(itemCountForTagProvider(t.id));
-                    return ListTile(
-                      title: Text(t.priorityTag),
-                      subtitle: Text(
-                        'Expires after ${t.daysExpired} day(s) • $count items',
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        onPressed: () => _delete(context, ref, t),
-                      ),
-                    );
-                  },
-                  rows: [
-                    for (final t in tags)
-                      AppDataRow<ItemTag>(
-                        payload: t,
-                        cells: [
-                          Text(t.priorityTag),
-                          Text('${t.daysExpired} day(s)'),
-                          Text('${ref.watch(itemCountForTagProvider(t.id))}'),
-                          Row(
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: () async {
-                                  final ItemTag? updated =
-                                      await showItemTagForm(
-                                        context,
-                                        existing: t,
-                                      );
-                                  if (updated != null) {
-                                    await ref
-                                        .read(itemTagsProvider.notifier)
-                                        .update(updated);
-                                  }
-                                },
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline_rounded),
-                                onPressed: () => _delete(context, ref, t),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-        ),
+                ],
+              ),
       ],
     );
   }

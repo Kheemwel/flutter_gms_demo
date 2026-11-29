@@ -38,76 +38,71 @@ class LevelsTab extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Expanded(
-          child: AppDataTable<OffenseLevel>(
-            columns: [
-              AppDataTableColumn(
-                label: 'Level',
-                sortBy: (l) => l.name.toLowerCase(),
-              ),
-              AppDataTableColumn(
-                label: 'Severity',
-                numeric: true,
-                sortBy: (l) => l.severity,
-              ),
-              AppDataTableColumn(
-                label: 'Offenses',
-                numeric: true,
-                sortBy: (l) => ref.read(offenseCountForLevelProvider(l.id)),
-              ),
-              const AppDataTableColumn(label: ''),
-            ],
-            mobileTileBuilder: (context, l) {
-              final int count = ref.watch(offenseCountForLevelProvider(l.id));
-              return ListTile(
-                title: Text(l.name),
-                subtitle: Text('Severity ${l.severity} • $count offenses'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => _delete(context, ref, l),
-                ),
-              );
-            },
-            emptyState: const AppEmptyState(
-              icon: Icons.trending_up_rounded,
-              title: 'No levels yet',
-              message: 'Add the first one to get started.',
+        AppDataTable<OffenseLevel>(
+          columns: [
+            AppDataTableColumn(
+              label: 'Level',
+              sortBy: (l) => l.name.toLowerCase(),
             ),
-            rows: [
-              for (final l in levels)
-                AppDataRow<OffenseLevel>(
-                  payload: l,
-                  cells: [
-                    Text(l.name),
-                    Text('${l.severity}'),
-                    Text('${ref.watch(offenseCountForLevelProvider(l.id))}'),
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () async {
-                            final OffenseLevel? updated =
-                                await showOffenseLevelForm(
-                                  context,
-                                  existing: l,
-                                );
-                            if (updated != null) {
-                              await ref
-                                  .read(offenseLevelsProvider.notifier)
-                                  .update(updated);
-                            }
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          onPressed: () => _delete(context, ref, l),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-            ],
+            AppDataTableColumn(
+              label: 'Severity',
+              numeric: true,
+              sortBy: (l) => l.severity,
+            ),
+            AppDataTableColumn(
+              label: 'Offenses',
+              numeric: true,
+              sortBy: (l) => ref.read(offenseCountForLevelProvider(l.id)),
+            ),
+            const AppDataTableColumn(label: ''),
+          ],
+          mobileTileBuilder: (context, l) {
+            final int count = ref.watch(offenseCountForLevelProvider(l.id));
+            return ListTile(
+              title: Text(l.name),
+              subtitle: Text('Severity ${l.severity} • $count offenses'),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => _delete(context, ref, l),
+              ),
+            );
+          },
+          emptyState: const AppEmptyState(
+            icon: Icons.trending_up_rounded,
+            title: 'No levels yet',
+            message: 'Add the first one to get started.',
           ),
+          rows: [
+            for (final l in levels)
+              AppDataRow<OffenseLevel>(
+                payload: l,
+                cells: [
+                  Text(l.name),
+                  Text('${l.severity}'),
+                  Text('${ref.watch(offenseCountForLevelProvider(l.id))}'),
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () async {
+                          final OffenseLevel? updated =
+                              await showOffenseLevelForm(context, existing: l);
+                          if (updated != null) {
+                            await ref
+                                .read(offenseLevelsProvider.notifier)
+                                .update(updated);
+                          }
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        onPressed: () => _delete(context, ref, l),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+          ],
         ),
       ],
     );

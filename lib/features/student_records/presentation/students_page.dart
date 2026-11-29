@@ -65,70 +65,66 @@ class StudentsPage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Expanded(
-            child: students.isEmpty
-                ? AppEmptyState(
-                    icon: Icons.school_outlined,
-                    title: search.isEmpty
-                        ? 'No students yet'
-                        : 'No students match "$search"',
-                    message: search.isEmpty
-                        ? 'Students appear here after their account is created.'
-                        : 'Try a different search or filter.',
-                  )
-                : AppDataTable<UserAccount>(
-                    columns: [
-                      AppDataTableColumn(
-                        label: 'Name',
-                        sortBy: (s) => s.fullName.toLowerCase(),
+          students.isEmpty
+              ? AppEmptyState(
+                  icon: Icons.school_outlined,
+                  title: search.isEmpty
+                      ? 'No students yet'
+                      : 'No students match "$search"',
+                  message: search.isEmpty
+                      ? 'Students appear here after their account is created.'
+                      : 'Try a different search or filter.',
+                )
+              : AppDataTable<UserAccount>(
+                  columns: [
+                    AppDataTableColumn(
+                      label: 'Name',
+                      sortBy: (s) => s.fullName.toLowerCase(),
+                    ),
+                    AppDataTableColumn(
+                      label: 'LRN',
+                      sortBy: (s) => (s.profile as StudentProfile).lrn,
+                    ),
+                    AppDataTableColumn(
+                      label: 'Grade',
+                      sortBy: (s) =>
+                          (s.profile as StudentProfile).gradeLevel.index,
+                    ),
+                    AppDataTableColumn(
+                      label: 'Email',
+                      sortBy: (s) => s.email.toLowerCase(),
+                    ),
+                    const AppDataTableColumn(label: ''),
+                  ],
+                  onRowTap: (s) => _open(context, s),
+                  mobileTileBuilder: (context, s) {
+                    final profile = s.profile as StudentProfile;
+                    return ListTile(
+                      title: Text(s.fullName),
+                      subtitle: Text(
+                        '${profile.gradeLevel.label} • LRN: ${profile.lrn}',
                       ),
-                      AppDataTableColumn(
-                        label: 'LRN',
-                        sortBy: (s) => (s.profile as StudentProfile).lrn,
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                    );
+                  },
+                  rows: [
+                    for (final s in students)
+                      AppDataRow<UserAccount>(
+                        payload: s,
+                        cells: [
+                          Text(s.fullName),
+                          Text((s.profile as StudentProfile).lrn),
+                          Text((s.profile as StudentProfile).gradeLevel.label),
+                          Text(s.email),
+                          IconButton(
+                            tooltip: 'Open',
+                            icon: const Icon(Icons.open_in_new_rounded),
+                            onPressed: () => _open(context, s),
+                          ),
+                        ],
                       ),
-                      AppDataTableColumn(
-                        label: 'Grade',
-                        sortBy: (s) =>
-                            (s.profile as StudentProfile).gradeLevel.index,
-                      ),
-                      AppDataTableColumn(
-                        label: 'Email',
-                        sortBy: (s) => s.email.toLowerCase(),
-                      ),
-                      const AppDataTableColumn(label: ''),
-                    ],
-                    onRowTap: (s) => _open(context, s),
-                    mobileTileBuilder: (context, s) {
-                      final profile = s.profile as StudentProfile;
-                      return ListTile(
-                        title: Text(s.fullName),
-                        subtitle: Text(
-                          '${profile.gradeLevel.label} • LRN: ${profile.lrn}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                      );
-                    },
-                    rows: [
-                      for (final s in students)
-                        AppDataRow<UserAccount>(
-                          payload: s,
-                          cells: [
-                            Text(s.fullName),
-                            Text((s.profile as StudentProfile).lrn),
-                            Text(
-                              (s.profile as StudentProfile).gradeLevel.label,
-                            ),
-                            Text(s.email),
-                            IconButton(
-                              tooltip: 'Open',
-                              icon: const Icon(Icons.open_in_new_rounded),
-                              onPressed: () => _open(context, s),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-          ),
+                  ],
+                ),
         ],
       ),
     );

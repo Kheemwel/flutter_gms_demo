@@ -105,69 +105,65 @@ class AppDataTable<T> extends HookWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Flexible(
-                child: isMobile
-                    ? ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: visibleRows.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final AppDataRow<T> row = visibleRows[index];
-                          return InkWell(
-                            onTap: onRowTap == null
-                                ? null
-                                : () => onRowTap!(row.payload),
-                            child: mobileTileBuilder!(context, row.payload),
-                          );
-                        },
-                      )
-                    : SingleChildScrollView(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minWidth: constraints.maxWidth,
-                            ),
-                            child: DataTable(
-                              showCheckboxColumn: false,
-                              sortColumnIndex: sortColumnIndex.value,
-                              sortAscending: sortAscending.value,
-                              columns: [
-                                for (int i = 0; i < columns.length; i++)
-                                  DataColumn(
-                                    numeric: columns[i].numeric,
-                                    onSort: columns[i].sortBy == null
-                                        ? null
-                                        : (colIndex, ascending) {
-                                            sortColumnIndex.value = colIndex;
-                                            sortAscending.value = ascending;
-                                            pageIndex.value = 0;
-                                          },
-                                    label: Text(columns[i].label),
-                                    mouseCursor: columns[i].sortBy == null
-                                        ? null
-                                        : const WidgetStatePropertyAll(
-                                            SystemMouseCursors.click,
-                                          ),
-                                  ),
-                              ],
-                              rows: [
-                                for (final r in visibleRows)
-                                  DataRow(
-                                    onSelectChanged: onRowTap == null
-                                        ? null
-                                        : (_) => onRowTap!(r.payload),
-                                    cells: [
-                                      for (final cell in r.cells)
-                                        DataCell(cell),
-                                    ],
-                                  ),
-                              ],
-                            ),
-                          ),
+              isMobile
+                  ? ListView.separated(
+                      physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemCount: visibleRows.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final AppDataRow<T> row = visibleRows[index];
+                        return InkWell(
+                          onTap: onRowTap == null
+                              ? null
+                              : () => onRowTap!(row.payload),
+                          child: mobileTileBuilder!(context, row.payload),
+                        );
+                      },
+                    )
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: constraints.maxWidth,
+                        ),
+                        child: DataTable(
+                          showCheckboxColumn: false,
+                          sortColumnIndex: sortColumnIndex.value,
+                          sortAscending: sortAscending.value,
+                          columns: [
+                            for (int i = 0; i < columns.length; i++)
+                              DataColumn(
+                                numeric: columns[i].numeric,
+                                onSort: columns[i].sortBy == null
+                                    ? null
+                                    : (colIndex, ascending) {
+                                        sortColumnIndex.value = colIndex;
+                                        sortAscending.value = ascending;
+                                        pageIndex.value = 0;
+                                      },
+                                label: Text(columns[i].label),
+                                mouseCursor: columns[i].sortBy == null
+                                    ? null
+                                    : const WidgetStatePropertyAll(
+                                        SystemMouseCursors.click,
+                                      ),
+                              ),
+                          ],
+                          rows: [
+                            for (final r in visibleRows)
+                              DataRow(
+                                onSelectChanged: onRowTap == null
+                                    ? null
+                                    : (_) => onRowTap!(r.payload),
+                                cells: [
+                                  for (final cell in r.cells) DataCell(cell),
+                                ],
+                              ),
+                          ],
                         ),
                       ),
-              ),
+                    ),
               const Divider(height: 1),
               _PaginationFooter(
                 totalRows: totalRows,

@@ -73,26 +73,24 @@ class MyChildRecordsPage extends ConsumerWidget {
             style: context.textTheme.titleSmall,
           ),
           const SizedBox(height: 12),
-          Expanded(
-            child: AppTabs(
-              tabs: const [
-                AppTabSpec(label: 'Individual inventory'),
-                AppTabSpec(label: 'Anecdotal record'),
-              ],
-              children: [
-                SingleChildScrollView(
-                  child: InventoryDocumentView(
-                    inventory: inventory,
-                    studentName: selected.fullName,
-                    studentLrn: profile.lrn,
-                  ),
+          AppTabs(
+            tabs: const [
+              AppTabSpec(label: 'Individual inventory'),
+              AppTabSpec(label: 'Anecdotal record'),
+            ],
+            children: [
+              SingleChildScrollView(
+                child: InventoryDocumentView(
+                  inventory: inventory,
+                  studentName: selected.fullName,
+                  studentLrn: profile.lrn,
                 ),
-                AnecdotalListView(
-                  studentId: selected.id,
-                  viewerRole: AnecdotalViewerRole.parent,
-                ),
-              ],
-            ),
+              ),
+              AnecdotalListView(
+                studentId: selected.id,
+                viewerRole: AnecdotalViewerRole.parent,
+              ),
+            ],
           ),
         ],
       ),

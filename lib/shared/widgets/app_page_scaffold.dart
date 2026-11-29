@@ -15,40 +15,69 @@ class AppPageScaffold extends StatelessWidget {
   final List<Widget> actions;
   final Widget child;
 
+  static const double _mobileBreakpoint = 600;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isNarrow = constraints.maxWidth < _mobileBreakpoint;
+
+        final Widget titleBlock = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: context.textTheme.headlineSmall),
+            if (subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                subtitle!,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        );
+
+        final Widget actionsBlock = Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: actions,
+        );
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            isNarrow ? 16 : 24,
+            isNarrow ? 16 : 20,
+            isNarrow ? 16 : 24,
+            16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
+              if (isNarrow) ...[
+                titleBlock,
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  actionsBlock,
+                ],
+              ] else
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: context.textTheme.headlineSmall),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle!,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                    Expanded(child: titleBlock),
+                    if (actions.isNotEmpty) ...[
+                      const SizedBox(width: 16),
+                      actionsBlock,
                     ],
                   ],
                 ),
-              ),
-              ...actions,
+              SizedBox(height: isNarrow ? 16 : 20),
+              child,
             ],
           ),
-          const SizedBox(height: 20),
-          Expanded(child: child),
-        ],
-      ),
+        );
+      },
     );
   }
 }

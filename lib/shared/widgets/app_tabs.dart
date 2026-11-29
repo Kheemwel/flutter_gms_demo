@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:flutter_gms_demo/core/extensions/theme_x.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
 class AppTabSpec {
   const AppTabSpec({required this.label, this.count});
@@ -8,7 +8,7 @@ class AppTabSpec {
   final int? count;
 }
 
-class AppTabs extends StatelessWidget {
+class AppTabs extends HookWidget {
   const AppTabs({super.key, required this.tabs, required this.children});
 
   final List<AppTabSpec> tabs;
@@ -16,8 +16,12 @@ class AppTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ValueNotifier<int> selectedIndex = useState(0);
+    final int safeIndex = selectedIndex.value.clamp(0, children.length - 1);
+
     return DefaultTabController(
       length: tabs.length,
+      initialIndex: safeIndex,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -48,6 +52,7 @@ class AppTabs extends StatelessWidget {
               labelColor: context.colorScheme.onSurface,
               unselectedLabelColor: context.colorScheme.onSurfaceVariant,
               labelStyle: context.textTheme.labelLarge,
+              onTap: (index) => selectedIndex.value = index,
               tabs: [
                 for (final AppTabSpec spec in tabs)
                   Tab(
@@ -69,7 +74,7 @@ class AppTabs extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Expanded(child: TabBarView(children: children)),
+          children[safeIndex],
         ],
       ),
     );

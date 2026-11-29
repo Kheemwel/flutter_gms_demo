@@ -105,36 +105,35 @@ class CalendarTab extends ConsumerWidget {
                         style: context.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 12),
-                      Expanded(
-                        child: dayEvents.isEmpty
-                            ? const AppEmptyState(
-                                icon: Icons.event_available_rounded,
-                                title: 'No events',
-                                message: 'Nothing scheduled for this day.',
-                              )
-                            : ListView.separated(
-                                itemCount: dayEvents.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 8),
-                                itemBuilder: (context, i) {
-                                  final GuidanceProgram e = dayEvents[i];
-                                  final GuidanceScheduleTag? tag =
-                                      tags[e.scheduleTagId];
-                                  return _EventCard(
-                                    program: e,
-                                    tag: tag,
-                                    onTap: () => showDialog<void>(
-                                      context: context,
-                                      builder: (_) =>
-                                          ViewEventDialog(program: e),
-                                    ),
-                                    onEdit: () =>
-                                        showEventForm(context, existing: e),
-                                    onDelete: () => _delete(context, ref, e),
-                                  );
-                                },
-                              ),
-                      ),
+                      dayEvents.isEmpty
+                          ? const AppEmptyState(
+                              icon: Icons.event_available_rounded,
+                              title: 'No events',
+                              message: 'Nothing scheduled for this day.',
+                            )
+                          : ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: dayEvents.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (context, i) {
+                                final GuidanceProgram e = dayEvents[i];
+                                final GuidanceScheduleTag? tag =
+                                    tags[e.scheduleTagId];
+                                return _EventCard(
+                                  program: e,
+                                  tag: tag,
+                                  onTap: () => showDialog<void>(
+                                    context: context,
+                                    builder: (_) => ViewEventDialog(program: e),
+                                  ),
+                                  onEdit: () =>
+                                      showEventForm(context, existing: e),
+                                  onDelete: () => _delete(context, ref, e),
+                                );
+                              },
+                            ),
                     ],
                   ),
                 ),

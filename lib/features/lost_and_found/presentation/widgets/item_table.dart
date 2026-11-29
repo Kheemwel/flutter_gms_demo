@@ -46,132 +46,127 @@ class ItemTable extends ConsumerWidget {
             ],
           ),
         if (canAdd && tab == LostFoundTab.found) const SizedBox(height: 12),
-        Expanded(
-          child: AppDataTable<LostAndFoundItem>(
-            columns: [
-              AppDataTableColumn(
-                label: 'Item',
-                sortBy: (i) => i.itemName.toLowerCase(),
-              ),
-              AppDataTableColumn(
-                label: 'Type',
-                sortBy: (i) =>
-                    (typeById[i.itemTypeId]?.itemType ?? '').toLowerCase(),
-              ),
-              AppDataTableColumn(
-                label: 'Found',
-                sortBy: (i) => i.datetimeFound,
-              ),
-              AppDataTableColumn(
-                label: _thirdColumnLabel,
-                sortBy: (i) => switch (tab) {
-                  LostFoundTab.found || LostFoundTab.expired =>
-                    tagById[i.itemTagId] == null
-                        ? null
-                        : i.expirationDate(tagById[i.itemTagId]!),
-                  LostFoundTab.claimed => i.claimedDatetime,
-                },
-              ),
-              const AppDataTableColumn(label: ''),
-            ],
-            onRowTap: (LostAndFoundItem i) {
-              showDialog<void>(
-                context: context,
-                builder: (_) => ViewItemDialog(item: i),
-              );
-            },
-            mobileTileBuilder: (context, item) => ListTile(
-              leading: ItemImagePlaceholder(seedId: item.id),
-              title: Text(item.itemName),
-              subtitle: Text(
-                '${typeById[item.itemTypeId]?.itemType ?? '—'} • ${_fmt(item.datetimeFound)}',
-              ),
-              trailing: const Icon(Icons.chevron_right_rounded),
+        AppDataTable<LostAndFoundItem>(
+          columns: [
+            AppDataTableColumn(
+              label: 'Item',
+              sortBy: (i) => i.itemName.toLowerCase(),
             ),
-            rows: [
-              for (final item in items)
-                AppDataRow<LostAndFoundItem>(
-                  payload: item,
-                  cells: [
-                    Row(
-                      children: [
-                        ItemImagePlaceholder(seedId: item.id),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(item.itemName),
-                              Text(
-                                item.locationFound,
-                                style: context.textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
+            AppDataTableColumn(
+              label: 'Type',
+              sortBy: (i) =>
+                  (typeById[i.itemTypeId]?.itemType ?? '').toLowerCase(),
+            ),
+            AppDataTableColumn(label: 'Found', sortBy: (i) => i.datetimeFound),
+            AppDataTableColumn(
+              label: _thirdColumnLabel,
+              sortBy: (i) => switch (tab) {
+                LostFoundTab.found || LostFoundTab.expired =>
+                  tagById[i.itemTagId] == null
+                      ? null
+                      : i.expirationDate(tagById[i.itemTagId]!),
+                LostFoundTab.claimed => i.claimedDatetime,
+              },
+            ),
+            const AppDataTableColumn(label: ''),
+          ],
+          onRowTap: (LostAndFoundItem i) {
+            showDialog<void>(
+              context: context,
+              builder: (_) => ViewItemDialog(item: i),
+            );
+          },
+          mobileTileBuilder: (context, item) => ListTile(
+            leading: ItemImagePlaceholder(seedId: item.id),
+            title: Text(item.itemName),
+            subtitle: Text(
+              '${typeById[item.itemTypeId]?.itemType ?? '—'} • ${_fmt(item.datetimeFound)}',
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+          ),
+          rows: [
+            for (final item in items)
+              AppDataRow<LostAndFoundItem>(
+                payload: item,
+                cells: [
+                  Row(
+                    children: [
+                      ItemImagePlaceholder(seedId: item.id),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item.itemName),
+                            Text(
+                              item.locationFound,
+                              style: context.textTheme.bodySmall,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    Chip(
-                      label: Text(typeById[item.itemTypeId]?.itemType ?? '—'),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    Text(_fmt(item.datetimeFound)),
-                    Text(_thirdCellValue(item, tagById[item.itemTagId])),
-                    PopupMenuButton<_RowAction>(
-                      onSelected: (a) => _handle(context, ref, item, a),
-                      itemBuilder: (_) => [
+                      ),
+                    ],
+                  ),
+                  Chip(
+                    label: Text(typeById[item.itemTypeId]?.itemType ?? '—'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  Text(_fmt(item.datetimeFound)),
+                  Text(_thirdCellValue(item, tagById[item.itemTagId])),
+                  PopupMenuButton<_RowAction>(
+                    onSelected: (a) => _handle(context, ref, item, a),
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(
+                        value: _RowAction.view,
+                        child: ListTile(
+                          leading: Icon(Icons.visibility_outlined),
+                          title: Text('View'),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                      if (canEdit &&
+                          !item.isClaimed &&
+                          tab != LostFoundTab.expired)
                         const PopupMenuItem(
-                          value: _RowAction.view,
+                          value: _RowAction.edit,
                           child: ListTile(
-                            leading: Icon(Icons.visibility_outlined),
-                            title: Text('View'),
+                            leading: Icon(Icons.edit_outlined),
+                            title: Text('Edit'),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
-                        if (canEdit &&
-                            !item.isClaimed &&
-                            tab != LostFoundTab.expired)
-                          const PopupMenuItem(
-                            value: _RowAction.edit,
-                            child: ListTile(
-                              leading: Icon(Icons.edit_outlined),
-                              title: Text('Edit'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
+                      if (item.isClaimed)
+                        const PopupMenuItem(
+                          value: _RowAction.unclaim,
+                          child: ListTile(
+                            leading: Icon(Icons.undo_rounded),
+                            title: Text('Mark unclaimed'),
+                            contentPadding: EdgeInsets.zero,
                           ),
-                        if (item.isClaimed)
-                          const PopupMenuItem(
-                            value: _RowAction.unclaim,
-                            child: ListTile(
-                              leading: Icon(Icons.undo_rounded),
-                              title: Text('Mark unclaimed'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                          )
-                        else if (tab != LostFoundTab.expired)
-                          const PopupMenuItem(
-                            value: _RowAction.claim,
-                            child: ListTile(
-                              leading: Icon(Icons.check_circle_outline),
-                              title: Text('Mark claimed'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
+                        )
+                      else if (tab != LostFoundTab.expired)
+                        const PopupMenuItem(
+                          value: _RowAction.claim,
+                          child: ListTile(
+                            leading: Icon(Icons.check_circle_outline),
+                            title: Text('Mark claimed'),
+                            contentPadding: EdgeInsets.zero,
                           ),
-                        if (canDelete)
-                          const PopupMenuItem(
-                            value: _RowAction.delete,
-                            child: ListTile(
-                              leading: Icon(Icons.delete_outline_rounded),
-                              title: Text('Delete'),
-                              contentPadding: EdgeInsets.zero,
-                            ),
+                        ),
+                      if (canDelete)
+                        const PopupMenuItem(
+                          value: _RowAction.delete,
+                          child: ListTile(
+                            leading: Icon(Icons.delete_outline_rounded),
+                            title: Text('Delete'),
+                            contentPadding: EdgeInsets.zero,
                           ),
-                      ],
-                    ),
-                  ],
-                ),
-            ],
-          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+          ],
         ),
       ],
     );
