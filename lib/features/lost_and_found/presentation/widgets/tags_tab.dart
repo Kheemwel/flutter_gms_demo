@@ -70,6 +70,7 @@ class TagsTab extends ConsumerWidget {
                       icon: const Icon(Icons.delete_outline_rounded),
                       onPressed: () => _delete(context, ref, t),
                     ),
+                    onTap: () => _edit(context, t, ref),
                   );
                 },
                 rows: [
@@ -84,17 +85,7 @@ class TagsTab extends ConsumerWidget {
                           children: [
                             IconButton(
                               icon: const Icon(Icons.edit_outlined),
-                              onPressed: () async {
-                                final ItemTag? updated = await showItemTagForm(
-                                  context,
-                                  existing: t,
-                                );
-                                if (updated != null) {
-                                  await ref
-                                      .read(itemTagsProvider.notifier)
-                                      .update(updated);
-                                }
-                              },
+                              onPressed: () => _edit(context, t, ref),
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete_outline_rounded),
@@ -105,9 +96,17 @@ class TagsTab extends ConsumerWidget {
                       ],
                     ),
                 ],
+                onRowTap: (tag) => _edit(context, tag, ref),
               ),
       ],
     );
+  }
+
+  Future<void> _edit(BuildContext context, ItemTag t, WidgetRef ref) async {
+    final ItemTag? updated = await showItemTagForm(context, existing: t);
+    if (updated != null) {
+      await ref.read(itemTagsProvider.notifier).update(updated);
+    }
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref, ItemTag tag) async {

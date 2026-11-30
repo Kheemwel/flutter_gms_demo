@@ -65,6 +65,7 @@ class LevelsTab extends ConsumerWidget {
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: () => _delete(context, ref, l),
               ),
+              onTap: () => _edit(context, l, ref),
             );
           },
           emptyState: const AppEmptyState(
@@ -84,15 +85,7 @@ class LevelsTab extends ConsumerWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
-                        onPressed: () async {
-                          final OffenseLevel? updated =
-                              await showOffenseLevelForm(context, existing: l);
-                          if (updated != null) {
-                            await ref
-                                .read(offenseLevelsProvider.notifier)
-                                .update(updated);
-                          }
-                        },
+                        onPressed: () => _edit(context, l, ref),
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete_outline_rounded),
@@ -103,9 +96,20 @@ class LevelsTab extends ConsumerWidget {
                 ],
               ),
           ],
+          onRowTap: (level) => _edit(context, level, ref),
         ),
       ],
     );
+  }
+
+  Future<void> _edit(BuildContext context, l, WidgetRef ref) async {
+    final OffenseLevel? updated = await showOffenseLevelForm(
+      context,
+      existing: l,
+    );
+    if (updated != null) {
+      await ref.read(offenseLevelsProvider.notifier).update(updated);
+    }
   }
 
   Future<void> _delete(

@@ -202,10 +202,11 @@ class _RolesTable extends StatelessWidget {
           '${role.kind.label} • ${role.privileges.length} privileges',
         ),
         trailing: canManage
-            ? IconButton(
-                tooltip: 'Delete',
-                onPressed: () => onDelete(role),
-                icon: const Icon(Icons.delete_outline_rounded),
+            ? _ActionsMenu(
+                onView: () => onView(role),
+                onEdit: () => onEdit(role),
+                onDelete: () => onDelete(role),
+                canManage: canManage,
               )
             : const Icon(Icons.chevron_right_rounded),
       ),
@@ -234,26 +235,11 @@ class _RolesTable extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
               ),
               Text('${role.privileges.length}'),
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'View',
-                    onPressed: () => onView(role),
-                    icon: const Icon(Icons.visibility_outlined),
-                  ),
-                  if (canManage) ...[
-                    IconButton(
-                      tooltip: 'Edit',
-                      onPressed: () => onEdit(role),
-                      icon: const Icon(Icons.edit_outlined),
-                    ),
-                    IconButton(
-                      tooltip: 'Delete',
-                      onPressed: () => onDelete(role),
-                      icon: const Icon(Icons.delete_outline_rounded),
-                    ),
-                  ],
-                ],
+              _ActionsMenu(
+                onView: () => onView(role),
+                onEdit: () => onEdit(role),
+                onDelete: () => onDelete(role),
+                canManage: canManage,
               ),
             ],
           ),
@@ -270,4 +256,62 @@ class _RolesTable extends StatelessWidget {
     'principal' => Icons.badge_rounded,
     _ => Icons.shield_rounded,
   };
+}
+
+class _ActionsMenu extends StatelessWidget {
+  const _ActionsMenu({
+    required this.onView,
+    required this.onEdit,
+    required this.onDelete,
+    required this.canManage,
+  });
+
+  final VoidCallback onView;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final bool canManage;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      onSelected: (value) {
+        switch (value) {
+          case 'view':
+            onView();
+          case 'edit':
+            onEdit();
+          case 'delete':
+            onDelete();
+        }
+      },
+      itemBuilder: (context) => [
+        const PopupMenuItem(
+          value: 'view',
+          child: ListTile(
+            leading: Icon(Icons.visibility_outlined),
+            title: Text('View'),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+        if (canManage) ...[
+          const PopupMenuItem(
+            value: 'edit',
+            child: ListTile(
+              leading: Icon(Icons.edit_outlined),
+              title: Text('Edit'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'delete',
+            child: ListTile(
+              leading: Icon(Icons.delete_outline_rounded),
+              title: Text('Delete'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }

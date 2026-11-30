@@ -75,6 +75,7 @@ class ScheduleTagsTab extends ConsumerWidget {
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: () => _delete(context, ref, t),
               ),
+              onTap: () => _edit(context, t, ref),
             );
           },
           emptyState: const AppEmptyState(
@@ -107,15 +108,7 @@ class ScheduleTagsTab extends ConsumerWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
-                        onPressed: () async {
-                          final GuidanceScheduleTag? updated =
-                              await showScheduleTagForm(context, existing: t);
-                          if (updated != null) {
-                            await ref
-                                .read(guidanceScheduleTagsProvider.notifier)
-                                .update(updated);
-                          }
-                        },
+                        onPressed: () => _edit(context, t, ref),
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete_outline_rounded),
@@ -126,9 +119,24 @@ class ScheduleTagsTab extends ConsumerWidget {
                 ],
               ),
           ],
+          onRowTap: (tag) => _edit(context, tag, ref),
         ),
       ],
     );
+  }
+
+  Future<void> _edit(
+    BuildContext context,
+    GuidanceScheduleTag t,
+    WidgetRef ref,
+  ) async {
+    final GuidanceScheduleTag? updated = await showScheduleTagForm(
+      context,
+      existing: t,
+    );
+    if (updated != null) {
+      await ref.read(guidanceScheduleTagsProvider.notifier).update(updated);
+    }
   }
 
   Future<void> _delete(

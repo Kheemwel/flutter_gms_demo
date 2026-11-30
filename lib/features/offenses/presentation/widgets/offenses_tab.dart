@@ -127,9 +127,11 @@ class OffensesTab extends ConsumerWidget {
             subtitle: Text(
               '${cats[o.categoryId]?.name ?? '—'} • ${levels[o.levelId]?.name ?? '—'} • ${o.actionIds.length} actions',
             ),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
-              onPressed: () => _delete(context, ref, o, actions),
+            trailing: _ActionsMenu(
+              actions: actions,
+              onView: () => showViewOffenseDialog(context, o),
+              onEdit: () => showOffenseForm(context, existing: o),
+              onDelete: () => _delete(context, ref, o, actions),
             ),
           ),
           emptyState: const AppEmptyState(
@@ -146,23 +148,11 @@ class OffensesTab extends ConsumerWidget {
                   Text(cats[o.categoryId]?.name ?? '—'),
                   _LevelChip(level: levels[o.levelId]),
                   Text('${o.actionIds.length}'),
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.visibility_outlined),
-                        onPressed: () {
-                          showViewOffenseDialog(context, o);
-                        },
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () => showOffenseForm(context, existing: o),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        onPressed: () => _delete(context, ref, o, actions),
-                      ),
-                    ],
+                  _ActionsMenu(
+                    actions: actions,
+                    onView: () => showViewOffenseDialog(context, o),
+                    onEdit: () => showOffenseForm(context, existing: o),
+                    onDelete: () => _delete(context, ref, o, actions),
                   ),
                 ],
               ),
@@ -194,6 +184,62 @@ class OffensesTab extends ConsumerWidget {
     if (ok) {
       await ref.read(offensesProvider.notifier).delete(o.id);
     }
+  }
+}
+
+class _ActionsMenu extends StatelessWidget {
+  const _ActionsMenu({
+    required this.actions,
+    required this.onView,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final Map<String, DisciplinaryAction> actions;
+  final VoidCallback onView;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      onSelected: (value) {
+        switch (value) {
+          case 'view':
+            onView();
+          case 'edit':
+            onEdit();
+          case 'delete':
+            onDelete();
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: 'view',
+          child: ListTile(
+            leading: Icon(Icons.visibility_outlined),
+            title: Text('View'),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+        PopupMenuItem(
+          value: 'edit',
+          child: ListTile(
+            leading: Icon(Icons.edit_outlined),
+            title: Text('Edit'),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+        PopupMenuItem(
+          value: 'delete',
+          child: ListTile(
+            leading: Icon(Icons.delete_outline_rounded),
+            title: Text('Delete'),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+      ],
+    );
   }
 }
 

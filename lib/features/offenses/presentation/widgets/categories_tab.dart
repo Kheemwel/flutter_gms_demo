@@ -61,6 +61,7 @@ class CategoriesTab extends ConsumerWidget {
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: () => _delete(context, ref, c),
               ),
+              onTap: () => _edit(context, c, ref),
             );
           },
           emptyState: const AppEmptyState(
@@ -79,18 +80,7 @@ class CategoriesTab extends ConsumerWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
-                        onPressed: () async {
-                          final OffenseCategory? updated =
-                              await showOffenseCategoryForm(
-                                context,
-                                existing: c,
-                              );
-                          if (updated != null) {
-                            await ref
-                                .read(offenseCategoriesProvider.notifier)
-                                .update(updated);
-                          }
-                        },
+                        onPressed: () => _edit(context, c, ref),
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete_outline_rounded),
@@ -101,9 +91,24 @@ class CategoriesTab extends ConsumerWidget {
                 ],
               ),
           ],
+          onRowTap: (category) => _edit(context, category, ref),
         ),
       ],
     );
+  }
+
+  Future<void> _edit(
+    BuildContext context,
+    OffenseCategory c,
+    WidgetRef ref,
+  ) async {
+    final OffenseCategory? updated = await showOffenseCategoryForm(
+      context,
+      existing: c,
+    );
+    if (updated != null) {
+      await ref.read(offenseCategoriesProvider.notifier).update(updated);
+    }
   }
 
   Future<void> _delete(
