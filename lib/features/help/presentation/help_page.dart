@@ -147,7 +147,7 @@ class HelpPage extends HookConsumerWidget {
                   ),
                 )
               : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ── Left nav ───────────────────────────────────────────
                     Container(

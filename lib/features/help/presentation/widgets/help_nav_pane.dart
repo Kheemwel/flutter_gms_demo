@@ -49,6 +49,8 @@ class _HelpNavPaneState extends State<HelpNavPane> {
   @override
   Widget build(BuildContext context) {
     return ListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [for (final section in widget.sections) _buildSection(section)],
     );
