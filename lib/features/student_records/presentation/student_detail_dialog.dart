@@ -75,6 +75,7 @@ class StudentDetailDialog extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: AppTabs(
+                  expandBody: true,
                   tabs: const [
                     AppTabSpec(label: 'Individual inventory'),
                     AppTabSpec(label: 'Anecdotal record'),
@@ -131,9 +132,11 @@ class StudentDetailDialog extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    AnecdotalListView(
-                      studentId: studentId,
-                      viewerRole: viewerRole,
+                    SingleChildScrollView(
+                      child: AnecdotalListView(
+                        studentId: studentId,
+                        viewerRole: viewerRole,
+                      ),
                     ),
                   ],
                 ),

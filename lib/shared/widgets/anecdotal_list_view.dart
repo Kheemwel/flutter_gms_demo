@@ -54,6 +54,8 @@ class AnecdotalListView extends ConsumerWidget {
                 'Observations and notes about this student will appear here.',
           )
         : ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             itemCount: entries.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
@@ -98,6 +100,7 @@ class AnecdotalListView extends ConsumerWidget {
     if (!canWrite || student == null) return body;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
@@ -119,7 +122,7 @@ class AnecdotalListView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Expanded(child: body),
+        body,
       ],
     );
   }

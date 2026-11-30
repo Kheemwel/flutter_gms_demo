@@ -9,10 +9,16 @@ class AppTabSpec {
 }
 
 class AppTabs extends HookWidget {
-  const AppTabs({super.key, required this.tabs, required this.children});
+  const AppTabs({
+    super.key,
+    required this.tabs,
+    required this.children,
+    this.expandBody = false,
+  });
 
   final List<AppTabSpec> tabs;
   final List<Widget> children;
+  final bool expandBody;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +80,10 @@ class AppTabs extends HookWidget {
             ),
           ),
           const SizedBox(height: 16),
-          children[safeIndex],
+          if (expandBody)
+            Expanded(child: children[safeIndex])
+          else
+            children[safeIndex],
         ],
       ),
     );
