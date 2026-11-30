@@ -7,6 +7,16 @@ import 'package:flutter_gms_demo/core/models/lost_and_found.dart';
 import 'package:flutter_gms_demo/features/lost_and_found/providers/lost_and_found_providers.dart';
 import 'package:flutter_gms_demo/features/lost_and_found/presentation/widgets/item_image_placeholder.dart';
 
+Future<void> showViewItemDialog(BuildContext context, LostAndFoundItem item) {
+  return showResponsiveDialog<void>(
+    context: context,
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 560,
+    maxHeight: 700,
+    builder: (_, _) => ViewItemDialog(item: item),
+  );
+}
+
 class ViewItemDialog extends ConsumerWidget {
   const ViewItemDialog({super.key, required this.item});
 

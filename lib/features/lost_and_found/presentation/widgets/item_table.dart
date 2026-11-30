@@ -1,4 +1,3 @@
-import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,13 +71,7 @@ class ItemTable extends ConsumerWidget {
             const AppDataTableColumn(label: ''),
           ],
           onRowTap: (LostAndFoundItem i) {
-            showResponsiveDialog<void>(
-              context: context,
-              mobileMode: MobileDialogMode.bottomSheet,
-              maxWidth: 560,
-              maxHeight: 700,
-              builder: (_, _) => ViewItemDialog(item: i),
-            );
+            showViewItemDialog(context, i);
           },
           mobileTileBuilder: (context, item) => ListTile(
             leading: ItemImagePlaceholder(seedId: item.id),
@@ -234,10 +227,7 @@ class _ActionButton extends StatelessWidget {
   ) async {
     switch (action) {
       case _RowAction.view:
-        await showDialog<void>(
-          context: context,
-          builder: (_) => ViewItemDialog(item: item),
-        );
+        await showViewItemDialog(context, item);
       case _RowAction.edit:
         await showItemForm(context, existing: item);
       case _RowAction.claim:
