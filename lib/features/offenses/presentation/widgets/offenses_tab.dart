@@ -1,4 +1,3 @@
-import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -121,13 +120,7 @@ class OffensesTab extends ConsumerWidget {
             const AppDataTableColumn(label: ''),
           ],
           onRowTap: (Offense o) {
-            showResponsiveDialog<void>(
-              context: context,
-              mobileMode: MobileDialogMode.bottomSheet,
-              maxWidth: 560,
-              maxHeight: 680,
-              builder: (_, _) => ViewOffenseDialog(offense: o),
-            );
+            showViewOffenseDialog(context, o);
           },
           mobileTileBuilder: (context, o) => ListTile(
             title: Text(o.name),
@@ -158,10 +151,7 @@ class OffensesTab extends ConsumerWidget {
                       IconButton(
                         icon: const Icon(Icons.visibility_outlined),
                         onPressed: () {
-                          showDialog<void>(
-                            context: context,
-                            builder: (_) => ViewOffenseDialog(offense: o),
-                          );
+                          showViewOffenseDialog(context, o);
                         },
                       ),
                       IconButton(

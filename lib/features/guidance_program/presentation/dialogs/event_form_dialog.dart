@@ -1,4 +1,5 @@
 import 'package:flutter_gms_demo/core/models/user_account.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,9 +16,12 @@ Future<GuidanceProgram?> showEventForm(
   GuidanceProgram? existing,
   DateTime? initialDate,
 }) {
-  return showDialog<GuidanceProgram>(
+  return showResponsiveDialog<GuidanceProgram>(
     context: context,
-    builder: (_) =>
+    mobileMode: MobileDialogMode.fullScreen,
+    maxWidth: 620,
+    maxHeight: 780,
+    builder: (_, _) =>
         _EventFormDialog(existing: existing, initialDate: initialDate),
   );
 }
@@ -137,13 +141,23 @@ class _EventFormDialog extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop(program);
     }
 
-    final bool isSmall = MediaQuery.sizeOf(context).width < 720;
-
-    final Widget scrollBody = SingleChildScrollView(
-      padding: EdgeInsets.all(isSmall ? 16 : 24),
+    return AppResponsiveDialog(
+      title: existing == null ? 'Add event' : 'Edit event',
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: submit,
+          child: Text(existing == null ? 'Create' : 'Save'),
+        ),
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // ... keep all existing form fields from TextField(controller: titleCtrl, ...)
+          // through the `if (!isPublic.value) ...[ ... ]` block
           TextField(
             controller: titleCtrl,
             decoration: InputDecoration(
@@ -263,78 +277,6 @@ class _EventFormDialog extends HookConsumerWidget {
             ),
           ],
         ],
-      ),
-    );
-    if (isSmall) {
-      return Dialog.fullscreen(
-        child: Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close_rounded),
-            ),
-            title: Text(existing == null ? 'Add event' : 'Edit event'),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: FilledButton(
-                  onPressed: submit,
-                  child: Text(existing == null ? 'Create' : 'Save'),
-                ),
-              ),
-            ],
-          ),
-          body: scrollBody,
-        ),
-      );
-    }
-
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620, maxHeight: 780),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      existing == null ? 'Add event' : 'Edit event',
-                      style: context.textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Flexible(child: scrollBody),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: submit,
-                    child: Text(existing == null ? 'Create' : 'Save'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

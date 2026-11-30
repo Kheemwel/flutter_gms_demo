@@ -124,10 +124,7 @@ class CalendarTab extends ConsumerWidget {
                                 return _EventCard(
                                   program: e,
                                   tag: tag,
-                                  onTap: () => showDialog<void>(
-                                    context: context,
-                                    builder: (_) => ViewEventDialog(program: e),
-                                  ),
+                                  onTap: () => showViewEventDialog(context, e),
                                   onEdit: () =>
                                       showEventForm(context, existing: e),
                                   onDelete: () => _delete(context, ref, e),

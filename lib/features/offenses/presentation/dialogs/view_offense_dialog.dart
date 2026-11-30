@@ -6,6 +6,16 @@ import 'package:flutter_gms_demo/core/extensions/theme_x.dart';
 import 'package:flutter_gms_demo/core/models/offense.dart';
 import 'package:flutter_gms_demo/features/offenses/providers/offense_providers.dart';
 
+Future<void> showViewOffenseDialog(BuildContext context, Offense offense) {
+  return showResponsiveDialog<void>(
+    context: context,
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 560,
+    maxHeight: 680,
+    builder: (_, _) => ViewOffenseDialog(offense: offense),
+  );
+}
+
 class ViewOffenseDialog extends ConsumerWidget {
   const ViewOffenseDialog({super.key, required this.offense});
 

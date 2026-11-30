@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_gms_demo/core/extensions/theme_x.dart';
@@ -7,31 +8,18 @@ Future<GuidanceScheduleTag?> showScheduleTagForm(
   BuildContext context, {
   GuidanceScheduleTag? existing,
 }) {
-  final bool isSmall = MediaQuery.sizeOf(context).width < 720;
-  if (isSmall) {
-    return showModalBottomSheet<GuidanceScheduleTag>(
-      context: context,
-      isScrollControlled: true, // Allows sheet to sit cleanly above keyboard
-      useSafeArea: true,
-      backgroundColor: context.colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => _ScheduleTagFormDialog(existing: existing, isSheet: true),
-    );
-  }
-
-  return showDialog<GuidanceScheduleTag>(
+  return showResponsiveDialog<GuidanceScheduleTag>(
     context: context,
-    builder: (_) => _ScheduleTagFormDialog(existing: existing),
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 440,
+    builder: (_, _) => _ScheduleTagFormDialog(existing: existing),
   );
 }
 
 class _ScheduleTagFormDialog extends HookWidget {
-  const _ScheduleTagFormDialog({this.existing, this.isSheet = false});
+  const _ScheduleTagFormDialog({this.existing});
 
   final GuidanceScheduleTag? existing;
-  final bool isSheet;
 
   static const List<String> _palette = [
     '#4CAF50',
@@ -68,24 +56,8 @@ class _ScheduleTagFormDialog extends HookWidget {
       );
     }
 
-    final Widget formFields = _FormFields(
-      nameCtrl: nameCtrl,
-      error: error,
-      palette: _palette,
-      color: color,
-    );
-
-    if (isSheet) {
-      return _FormSheet(
-        existing: existing,
-        formFields: formFields,
-        submit: submit,
-      );
-    }
-
-    return AlertDialog(
-      title: Text(existing == null ? 'Add tag' : 'Edit tag'),
-      content: formFields,
+    return AppResponsiveDialog(
+      title: existing == null ? 'Add tag' : 'Edit tag',
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -96,100 +68,11 @@ class _ScheduleTagFormDialog extends HookWidget {
           child: Text(existing == null ? 'Add' : 'Save'),
         ),
       ],
-    );
-  }
-}
-
-class _FormSheet extends StatelessWidget {
-  const _FormSheet({
-    required this.existing,
-    required this.formFields,
-    required this.submit,
-  });
-
-  final GuidanceScheduleTag? existing;
-  final Widget formFields;
-  final VoidCallback submit;
-
-  @override
-  Widget build(BuildContext context) {
-    final double keyboardPadding = MediaQuery.viewInsetsOf(context).bottom;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: keyboardPadding),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min, // Hugs content when space permits
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Drag Handle
-            const SizedBox(height: 10),
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colorScheme.onSurfaceVariant.withValues(
-                    alpha: 0.4,
-                  ),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      existing == null ? 'Add Tag' : 'Edit Tag',
-                      style: context.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: context.colorScheme.outlineVariant),
-
-            // Form Content: Flexible + SingleChildScrollView prevents any pixel overflow!
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: formFields,
-              ),
-            ),
-
-            Divider(height: 1, color: context.colorScheme.outlineVariant),
-
-            // Action Buttons
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: submit,
-                    child: Text(existing == null ? 'Add' : 'Save'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      child: _FormFields(
+        nameCtrl: nameCtrl,
+        error: error,
+        palette: _palette,
+        color: color,
       ),
     );
   }
