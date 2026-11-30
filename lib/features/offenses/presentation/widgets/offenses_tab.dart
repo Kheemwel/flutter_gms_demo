@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -120,9 +121,12 @@ class OffensesTab extends ConsumerWidget {
             const AppDataTableColumn(label: ''),
           ],
           onRowTap: (Offense o) {
-            showDialog<void>(
+            showResponsiveDialog<void>(
               context: context,
-              builder: (_) => ViewOffenseDialog(offense: o),
+              mobileMode: MobileDialogMode.bottomSheet,
+              maxWidth: 560,
+              maxHeight: 680,
+              builder: (_, _) => ViewOffenseDialog(offense: o),
             );
           },
           mobileTileBuilder: (context, o) => ListTile(

@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,9 +72,12 @@ class ItemTable extends ConsumerWidget {
             const AppDataTableColumn(label: ''),
           ],
           onRowTap: (LostAndFoundItem i) {
-            showDialog<void>(
+            showResponsiveDialog<void>(
               context: context,
-              builder: (_) => ViewItemDialog(item: i),
+              mobileMode: MobileDialogMode.bottomSheet,
+              maxWidth: 560,
+              maxHeight: 700,
+              builder: (_, _) => ViewItemDialog(item: i),
             );
           },
           mobileTileBuilder: (context, item) => ListTile(
@@ -82,7 +86,13 @@ class ItemTable extends ConsumerWidget {
             subtitle: Text(
               '${typeById[item.itemTypeId]?.itemType ?? '—'} • ${_fmt(item.datetimeFound)}',
             ),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: _ActionButton(
+              item: item,
+              canEdit: canEdit,
+              tab: tab,
+              canDelete: canDelete,
+              ref: ref,
+            ),
           ),
           rows: [
             for (final item in items)
@@ -113,56 +123,12 @@ class ItemTable extends ConsumerWidget {
                   ),
                   Text(_fmt(item.datetimeFound)),
                   Text(_thirdCellValue(item, tagById[item.itemTagId])),
-                  PopupMenuButton<_RowAction>(
-                    onSelected: (a) => _handle(context, ref, item, a),
-                    itemBuilder: (_) => [
-                      const PopupMenuItem(
-                        value: _RowAction.view,
-                        child: ListTile(
-                          leading: Icon(Icons.visibility_outlined),
-                          title: Text('View'),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                      if (canEdit &&
-                          !item.isClaimed &&
-                          tab != LostFoundTab.expired)
-                        const PopupMenuItem(
-                          value: _RowAction.edit,
-                          child: ListTile(
-                            leading: Icon(Icons.edit_outlined),
-                            title: Text('Edit'),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      if (item.isClaimed)
-                        const PopupMenuItem(
-                          value: _RowAction.unclaim,
-                          child: ListTile(
-                            leading: Icon(Icons.undo_rounded),
-                            title: Text('Mark unclaimed'),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        )
-                      else if (tab != LostFoundTab.expired)
-                        const PopupMenuItem(
-                          value: _RowAction.claim,
-                          child: ListTile(
-                            leading: Icon(Icons.check_circle_outline),
-                            title: Text('Mark claimed'),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      if (canDelete)
-                        const PopupMenuItem(
-                          value: _RowAction.delete,
-                          child: ListTile(
-                            leading: Icon(Icons.delete_outline_rounded),
-                            title: Text('Delete'),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                    ],
+                  _ActionButton(
+                    item: item,
+                    canEdit: canEdit,
+                    tab: tab,
+                    canDelete: canDelete,
+                    ref: ref,
                   ),
                 ],
               ),
@@ -190,6 +156,75 @@ class ItemTable extends ConsumerWidget {
   String _fmt(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.item,
+    required this.canEdit,
+    required this.tab,
+    required this.canDelete,
+    required this.ref,
+  });
+
+  final LostAndFoundItem item;
+  final bool canEdit;
+  final LostFoundTab tab;
+  final bool canDelete;
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<_RowAction>(
+      onSelected: (a) => _handle(context, ref, item, a),
+      itemBuilder: (_) => [
+        const PopupMenuItem(
+          value: _RowAction.view,
+          child: ListTile(
+            leading: Icon(Icons.visibility_outlined),
+            title: Text('View'),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+        if (canEdit && !item.isClaimed && tab != LostFoundTab.expired)
+          const PopupMenuItem(
+            value: _RowAction.edit,
+            child: ListTile(
+              leading: Icon(Icons.edit_outlined),
+              title: Text('Edit'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        if (item.isClaimed)
+          const PopupMenuItem(
+            value: _RowAction.unclaim,
+            child: ListTile(
+              leading: Icon(Icons.undo_rounded),
+              title: Text('Mark unclaimed'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          )
+        else if (tab != LostFoundTab.expired)
+          const PopupMenuItem(
+            value: _RowAction.claim,
+            child: ListTile(
+              leading: Icon(Icons.check_circle_outline),
+              title: Text('Mark claimed'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        if (canDelete)
+          const PopupMenuItem(
+            value: _RowAction.delete,
+            child: ListTile(
+              leading: Icon(Icons.delete_outline_rounded),
+              title: Text('Delete'),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+      ],
+    );
+  }
 
   Future<void> _handle(
     BuildContext context,

@@ -5,6 +5,7 @@ import 'package:flutter_gms_demo/core/models/user_account.dart';
 import 'package:flutter_gms_demo/core/models/user_role.dart';
 import 'package:flutter_gms_demo/features/audit_trail/providers/audit_log_notifier.dart';
 import 'package:flutter_gms_demo/features/student_records/providers/student_records_notifier.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Form;
@@ -24,9 +25,10 @@ Future<void> showApprovalDetails(
   BuildContext context, {
   required FormRequest request,
 }) {
-  return showDialog<void>(
+  return showResponsiveDialog<void>(
     context: context,
-    builder: (_) => _ApprovalDetailsDialog(requestId: request.id),
+    mobileMode: MobileDialogMode.bottomSheet,
+    builder: (_, _) => _ApprovalDetailsDialog(requestId: request.id),
   );
 }
 
@@ -237,198 +239,129 @@ class _ApprovalDetailsDialog extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop();
     }
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620, maxHeight: 760),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
+    return AppResponsiveDialog(
+      title: '${req.displayId} · ${req.formType.label}',
+      actions: [
+        if (canAct) ...[
+          if (!showRejectField.value) ...[
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: context.colorScheme.error,
+              ),
+              onPressed: busy.value ? null : () => showRejectField.value = true,
+              icon: const Icon(Icons.close_rounded, size: 18),
+              label: const Text('Disapprove'),
+            ),
+            FilledButton.icon(
+              onPressed: busy.value ? null : approve,
+              icon: busy.value
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.check_rounded, size: 18),
+              label: const Text('Approve'),
+            ),
+          ] else ...[
+            OutlinedButton(
+              onPressed: busy.value
+                  ? null
+                  : () => showRejectField.value = false,
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: context.colorScheme.error,
+                foregroundColor: context.colorScheme.onError,
+              ),
+              onPressed: busy.value ? null : disapprove,
+              child: const Text('Confirm disapprove'),
+            ),
+          ],
+        ],
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _StatusChip(status: req.status),
+              Chip(
+                avatar: const Icon(Icons.person_outline_rounded, size: 16),
+                label: Text('By ${req.payload.teacherName}'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text('Students', style: context.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          _StudentsList(payload: req.payload),
+
+          const SizedBox(height: 16),
+          Text('Reason', style: context.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          _Reason(payload: req.payload),
+          if (req.status == FormRequestStatus.disapproved &&
+              req.disapprovalReason != null) ...[
+            const SizedBox(height: 16),
+            Text('Disapproval reason', style: context.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: context.colorScheme.errorContainer.withValues(
+                  alpha: 0.3,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                req.disapprovalReason!,
+                style: context.textTheme.bodyMedium,
+              ),
+            ),
+          ],
+          if (req.status == FormRequestStatus.pending &&
+              showRejectField.value) ...[
+            const SizedBox(height: 16),
+            TextField(
+              controller: reasonCtrl,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: 'Why is this being disapproved?',
+                errorText: reasonError.value,
+                alignLabelWithHint: true,
+              ),
+            ),
+          ],
+          if (isMyOwnRequest && req.status == FormRequestStatus.pending) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: context.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.4,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: Row(
                 children: [
+                  const Icon(Icons.info_outline_rounded, size: 18),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${req.displayId} · ${req.formType.label}',
-                      style: context.textTheme.titleLarge,
+                      'You submitted this request. Guidance will review it — '
+                      'you cannot approve your own request.',
+                      style: context.textTheme.bodySmall,
                     ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _StatusChip(status: req.status),
-                        Chip(
-                          avatar: const Icon(
-                            Icons.person_outline_rounded,
-                            size: 16,
-                          ),
-                          label: Text('By ${req.payload.teacherName}'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text('Students', style: context.textTheme.titleSmall),
-                    const SizedBox(height: 6),
-                    _StudentsList(payload: req.payload),
-
-                    const SizedBox(height: 16),
-                    Text('Reason', style: context.textTheme.titleSmall),
-                    const SizedBox(height: 6),
-                    _Reason(payload: req.payload),
-                    if (req.status == FormRequestStatus.disapproved &&
-                        req.disapprovalReason != null) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        'Disapproval reason',
-                        style: context.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: context.colorScheme.errorContainer.withValues(
-                            alpha: 0.3,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          req.disapprovalReason!,
-                          style: context.textTheme.bodyMedium,
-                        ),
-                      ),
-                    ],
-                    if (req.status == FormRequestStatus.pending &&
-                        showRejectField.value) ...[
-                      const SizedBox(height: 16),
-                      TextField(
-                        controller: reasonCtrl,
-                        maxLines: 3,
-                        decoration: InputDecoration(
-                          labelText: 'Why is this being disapproved?',
-                          errorText: reasonError.value,
-                          alignLabelWithHint: true,
-                        ),
-                      ),
-                    ],
-                    if (isMyOwnRequest &&
-                        req.status == FormRequestStatus.pending) ...[
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: context.colorScheme.surfaceContainerHighest
-                              .withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.info_outline_rounded, size: 18),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'You submitted this request. Guidance will review it — '
-                                'you cannot approve your own request.',
-                                style: context.textTheme.bodySmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            if (canAct) ...[
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: busy.value
-                          ? null
-                          : () => Navigator.of(context).pop(),
-                      child: const Text('Close'),
-                    ),
-                    const SizedBox(width: 8),
-                    if (!showRejectField.value) ...[
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: context.colorScheme.error,
-                        ),
-                        onPressed: busy.value
-                            ? null
-                            : () => showRejectField.value = true,
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                        label: const Text('Disapprove'),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton.icon(
-                        onPressed: busy.value ? null : approve,
-                        icon: busy.value
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.check_rounded, size: 18),
-                        label: const Text('Approve'),
-                      ),
-                    ] else ...[
-                      OutlinedButton(
-                        onPressed: busy.value
-                            ? null
-                            : () => showRejectField.value = false,
-                        child: const Text('Cancel'),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: context.colorScheme.error,
-                          foregroundColor: context.colorScheme.onError,
-                        ),
-                        onPressed: busy.value ? null : disapprove,
-                        child: const Text('Confirm disapprove'),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ] else
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Close'),
-                    ),
-                  ],
-                ),
-              ),
           ],
-        ),
+        ],
       ),
     );
   }

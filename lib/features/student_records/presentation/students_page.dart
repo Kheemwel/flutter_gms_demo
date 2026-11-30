@@ -131,9 +131,6 @@ class StudentsPage extends ConsumerWidget {
   }
 
   Future<void> _open(BuildContext context, UserAccount student) async {
-    await showDialog<void>(
-      context: context,
-      builder: (_) => StudentDetailDialog(studentId: student.id),
-    );
+    await showStudentDetailDialog(context, studentId: student.id);
   }
 }

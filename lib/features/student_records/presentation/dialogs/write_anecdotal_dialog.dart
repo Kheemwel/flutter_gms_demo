@@ -1,4 +1,5 @@
 import 'package:flutter_gms_demo/features/signatures/presentation/signature_pad_dialog.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_gms_demo/shared/widgets/signature_preview.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -17,9 +18,12 @@ Future<StudentAnecdotal?> showWriteAnecdotalDialog(
   BuildContext context, {
   required UserAccount student,
 }) {
-  return showDialog<StudentAnecdotal>(
+  return showResponsiveDialog<StudentAnecdotal>(
     context: context,
-    builder: (_) => _WriteAnecdotalDialog(student: student),
+    mobileMode: MobileDialogMode.fullScreen,
+    maxWidth: 560,
+    maxHeight: 720,
+    builder: (_, _) => _WriteAnecdotalDialog(student: student),
   );
 }
 
@@ -110,15 +114,74 @@ class _WriteAnecdotalDialog extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop(entry);
     }
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
+    final bool isCompact =
+        AppResponsiveDialog.presentationOf(context) !=
+        DialogPresentation.dialog;
+
+    final Widget categoryField = _CategoryField(
+      category: category,
+      categories: categories,
+    );
+
+    final Widget observedOnField = _ObservedOnField(observedAt: observedAt);
+
+    return AppResponsiveDialog(
+      title: 'Write anecdotal entry',
+      subtitle: student.fullName,
+      actions: [
+        TextButton(
+          onPressed: submitting.value
+              ? null
+              : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: submitting.value ? null : submit,
+          child: submitting.value
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Save entry'),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isCompact) ...[
+            categoryField,
+            const SizedBox(height: 12),
+            observedOnField,
+          ] else
+            Row(
+              children: [
+                Expanded(child: categoryField),
+                const SizedBox(width: 12),
+                Expanded(child: observedOnField),
+              ],
+            ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: narrativeCtrl,
+            maxLines: 6,
+            decoration: InputDecoration(
+              labelText: 'Narrative',
+              hintText:
+                  'What did you observe? What was the context, '
+                  'and what action did you take?',
+              alignLabelWithHint: true,
+              errorText: errors.value['narrative'],
+            ),
+          ),
+          const SizedBox(height: 12),
+          InputDecorator(
+            decoration: InputDecoration(
+              errorText: errors.value['signature'],
+              contentPadding: EdgeInsets.zero,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
                   Expanded(
@@ -126,195 +189,86 @@ class _WriteAnecdotalDialog extends HookConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Write anecdotal entry',
-                          style: context.textTheme.titleLarge,
+                          'Author signature',
+                          style: context.textTheme.titleSmall,
                         ),
                         Text(
-                          student.fullName,
+                          authorSignature.value == null
+                              ? 'Not signed yet.'
+                              : 'Signed.',
                           style: context.textTheme.bodySmall,
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+                  if (authorSignature.value == null)
+                    FilledButton.tonalIcon(
+                      onPressed: () async {
+                        final String? dataUrl = await showSignatureDialog(
+                          context,
+                        );
+                        if (dataUrl != null) {
+                          authorSignature.value = dataUrl;
+                          // Clear the signature error if it was set.
+                          if (errors.value['signature'] != null) {
+                            final Map<String, String> next = {...errors.value}
+                              ..remove('signature');
+                            errors.value = next;
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.draw_rounded, size: 18),
+                      label: const Text('Sign'),
+                    )
+                  else
                     Row(
                       children: [
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            initialValue: category.value,
-                            decoration: const InputDecoration(
-                              labelText: 'Category',
-                              prefixIcon: Icon(Icons.label_outline_rounded),
-                            ),
-                            items: [
-                              for (final c in categories)
-                                DropdownMenuItem(value: c, child: Text(c)),
-                            ],
-                            onChanged: (v) {
-                              if (v != null) category.value = v;
-                            },
-                          ),
+                        SignaturePreview(
+                          dataUrl: authorSignature.value!,
+                          width: 96,
+                          height: 36,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: InkWell(
-                            onTap: () async {
-                              final DateTime? picked = await showDatePicker(
-                                context: context,
-                                initialDate: observedAt.value,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
-                              if (picked != null) observedAt.value = picked;
-                            },
-                            child: InputDecorator(
-                              decoration: const InputDecoration(
-                                labelText: 'Observed on',
-                                prefixIcon: Icon(Icons.event_rounded),
-                              ),
-                              child: Text(_fmtDate(observedAt.value)),
-                            ),
-                          ),
+                        const SizedBox(width: 8),
+                        TextButton.icon(
+                          onPressed: () => authorSignature.value = null,
+                          icon: const Icon(Icons.close_rounded, size: 16),
+                          label: const Text('Clear'),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: narrativeCtrl,
-                      maxLines: 6,
-                      decoration: InputDecoration(
-                        labelText: 'Narrative',
-                        hintText:
-                            'What did you observe? What was the context, '
-                            'and what action did you take?',
-                        alignLabelWithHint: true,
-                        errorText: errors.value['narrative'],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    InputDecorator(
-                      decoration: InputDecoration(
-                        errorText: errors.value['signature'],
-                        contentPadding: EdgeInsets.zero,
-                        border: InputBorder.none,
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: context.colorScheme.surfaceContainerHighest
-                              .withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(8),
-                          border: errors.value['signature'] != null
-                              ? Border.all(color: context.colorScheme.error)
-                              : null,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Author signature',
-                                    style: context.textTheme.titleSmall,
-                                  ),
-                                  Text(
-                                    authorSignature.value == null
-                                        ? 'Not signed yet.'
-                                        : 'Signed.',
-                                    style: context.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (authorSignature.value == null)
-                              FilledButton.tonalIcon(
-                                onPressed: () async {
-                                  final String? dataUrl =
-                                      await showSignatureDialog(context);
-                                  if (dataUrl != null) {
-                                    authorSignature.value = dataUrl;
-                                    // Clear the signature error if it was set.
-                                    if (errors.value['signature'] != null) {
-                                      final Map<String, String> next = {
-                                        ...errors.value,
-                                      }..remove('signature');
-                                      errors.value = next;
-                                    }
-                                  }
-                                },
-                                icon: const Icon(Icons.draw_rounded, size: 18),
-                                label: const Text('Sign'),
-                              )
-                            else
-                              Row(
-                                children: [
-                                  SignaturePreview(
-                                    dataUrl: authorSignature.value!,
-                                    width: 96,
-                                    height: 36,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  TextButton.icon(
-                                    onPressed: () =>
-                                        authorSignature.value = null,
-                                    icon: const Icon(
-                                      Icons.close_rounded,
-                                      size: 16,
-                                    ),
-                                    label: const Text('Clear'),
-                                  ),
-                                ],
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: submitting.value
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: submitting.value ? null : submit,
-                    child: submitting.value
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Save entry'),
-                  ),
                 ],
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ObservedOnField extends StatelessWidget {
+  const _ObservedOnField({required this.observedAt});
+
+  final ValueNotifier<DateTime> observedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        final DateTime? picked = await showDatePicker(
+          context: context,
+          initialDate: observedAt.value,
+          firstDate: DateTime(2000),
+          lastDate: DateTime.now(),
+        );
+        if (picked != null) observedAt.value = picked;
+      },
+      child: InputDecorator(
+        decoration: const InputDecoration(
+          labelText: 'Observed on',
+          prefixIcon: Icon(Icons.event_rounded),
         ),
+        child: Text(_fmtDate(observedAt.value)),
       ),
     );
   }
@@ -322,4 +276,28 @@ class _WriteAnecdotalDialog extends HookConsumerWidget {
   String _fmtDate(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
+}
+
+class _CategoryField extends StatelessWidget {
+  const _CategoryField({required this.category, required this.categories});
+
+  final ValueNotifier<String> category;
+  final List<String> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: category.value,
+      decoration: const InputDecoration(
+        labelText: 'Category',
+        prefixIcon: Icon(Icons.label_outline_rounded),
+      ),
+      items: [
+        for (final c in categories) DropdownMenuItem(value: c, child: Text(c)),
+      ],
+      onChanged: (v) {
+        if (v != null) category.value = v;
+      },
+    );
+  }
 }

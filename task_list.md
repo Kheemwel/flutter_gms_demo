@@ -113,9 +113,10 @@ Goal: the app should be usable on mobile-width viewports (phones and small table
 
 ### Dialogs
 
+- [x] **Shared responsive dialog foundation (`AppBreakpoints` + `AppResponsiveDialog`)** — added `lib/core/responsive/breakpoints.dart` (`ResponsiveContext` / `AppBreakpoints.mobileMaxWidth = 600`) as the single source of truth for breakpoints, plus `showResponsiveDialog` and `AppResponsiveDialog` in `lib/shared/widgets/app_responsive_dialog.dart` supporting adaptive `dialog`, `bottomSheet`, and full-screen `Scaffold` (`Dialog.fullscreen`) presentations with `leading`, `headerTrailing`, and custom `header`/`footer` slots.
 - [x] **Guidance Program dialogs** — `event_form_dialog.dart` switches to `Dialog.fullscreen` below 720px; `schedule_tag_form_dialog.dart` switches to a full modal bottom sheet below 720px; `view_event_dialog.dart` is handled inline inside the day-events bottom sheet on small screens.
-- [ ] **Remaining dialogs** with `ConstrainedBox(maxWidth: …)` need to relax to `maxWidth: double.infinity` (or use `Dialog.fullscreen` / bottom sheets) on narrow viewports. Check: `user_form_dialog.dart`, `inventory_form_dialog.dart`, `write_anecdotal_dialog.dart`, `fill_form_dialog.dart`, `create_form_dialog.dart`, `new_request_dialog.dart`, `approval_details_dialog.dart`, `signature_pad_dialog.dart`, `view_user_dialog.dart`, `student_detail_dialog.dart`.
-- [ ] **Signature pad** — the pen area should size to viewport width on mobile.
+- [x] **Remaining dialogs** — migrated `user_form_dialog.dart`, `inventory_form_dialog.dart`, `write_anecdotal_dialog.dart`, `fill_form_dialog.dart`, `create_form_dialog.dart`, `new_request_dialog.dart`, `approval_details_dialog.dart`, `view_user_dialog.dart`, `student_detail_dialog.dart`, `role_form_dialog.dart`, `view_role_dialog.dart`, `role_picker_dialog.dart`, `claim_item_dialog.dart`, `item_form_dialog.dart`, `view_item_dialog.dart`, `item_tag_form_dialog.dart`, `item_type_form_dialog.dart`, `offense_form_dialog.dart`, `view_offense_dialog.dart`, `disciplinary_action_form_dialog.dart`, `offense_category_form_dialog.dart`, and `offense_level_form_dialog.dart` to `showResponsiveDialog` / `AppResponsiveDialog`.
+- [x] **Signature pad** — `signature_pad_dialog.dart` switches to a full-screen `Scaffold` on mobile so the pen area expands to the viewport width and height.
 
 ### Specific screens to spot-check
 

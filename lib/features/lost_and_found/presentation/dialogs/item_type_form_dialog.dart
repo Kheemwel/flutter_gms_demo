@@ -1,12 +1,15 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_gms_demo/core/models/lost_and_found.dart';
 
 Future<ItemType?> showItemTypeForm(BuildContext context, {ItemType? existing}) {
-  return showDialog<ItemType>(
+  return showResponsiveDialog<ItemType>(
     context: context,
-    builder: (_) => _ItemTypeFormDialog(existing: existing),
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 440,
+    builder: (_, _) => _ItemTypeFormDialog(existing: existing),
   );
 }
 
@@ -17,7 +20,9 @@ class _ItemTypeFormDialog extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController ctrl = useTextEditingController(text: existing?.itemType ?? '');
+    final TextEditingController ctrl = useTextEditingController(
+      text: existing?.itemType ?? '',
+    );
     final ValueNotifier<String?> error = useState<String?>(null);
 
     void submit() {
@@ -34,17 +39,8 @@ class _ItemTypeFormDialog extends HookWidget {
       );
     }
 
-    return AlertDialog(
-      title: Text(existing == null ? 'Add type' : 'Edit type'),
-      content: TextField(
-        controller: ctrl,
-        autofocus: true,
-        decoration: InputDecoration(
-          labelText: 'Type name',
-          errorText: error.value,
-        ),
-        onSubmitted: (_) => submit(),
-      ),
+    return AppResponsiveDialog(
+      title: existing == null ? 'Add type' : 'Edit type',
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -55,6 +51,15 @@ class _ItemTypeFormDialog extends HookWidget {
           child: Text(existing == null ? 'Add' : 'Save'),
         ),
       ],
+      child: TextField(
+        controller: ctrl,
+        autofocus: true,
+        decoration: InputDecoration(
+          labelText: 'Type name',
+          errorText: error.value,
+        ),
+        onSubmitted: (_) => submit(),
+      ),
     );
   }
 }

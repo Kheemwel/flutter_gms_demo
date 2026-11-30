@@ -1,12 +1,15 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_gms_demo/core/models/lost_and_found.dart';
 
 Future<ItemTag?> showItemTagForm(BuildContext context, {ItemTag? existing}) {
-  return showDialog<ItemTag>(
+  return showResponsiveDialog<ItemTag>(
     context: context,
-    builder: (_) => _ItemTagFormDialog(existing: existing),
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 440,
+    builder: (_, _) => _ItemTagFormDialog(existing: existing),
   );
 }
 
@@ -45,10 +48,19 @@ class _ItemTagFormDialog extends HookWidget {
       );
     }
 
-    return AlertDialog(
-      title: Text(existing == null ? 'Add priority tag' : 'Edit tag'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
+    return AppResponsiveDialog(
+      title: existing == null ? 'Add priority tag' : 'Edit tag',
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: submit,
+          child: Text(existing == null ? 'Add' : 'Save'),
+        ),
+      ],
+      child: Column(
         children: [
           TextField(
             controller: nameCtrl,
@@ -76,16 +88,6 @@ class _ItemTagFormDialog extends HookWidget {
           ],
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: submit,
-          child: Text(existing == null ? 'Add' : 'Save'),
-        ),
-      ],
     );
   }
 }

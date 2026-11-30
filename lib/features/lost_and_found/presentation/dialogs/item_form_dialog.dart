@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +11,12 @@ Future<LostAndFoundItem?> showItemForm(
   BuildContext context, {
   LostAndFoundItem? existing,
 }) {
-  return showDialog<LostAndFoundItem>(
+  return showResponsiveDialog<LostAndFoundItem>(
     context: context,
-    builder: (_) => _ItemFormDialog(existing: existing),
+    mobileMode: MobileDialogMode.fullScreen,
+    maxWidth: 560,
+    maxHeight: 720,
+    builder: (_, _) => _ItemFormDialog(existing: existing),
   );
 }
 
@@ -26,7 +30,9 @@ class _ItemFormDialog extends HookConsumerWidget {
     final List<ItemType> types = ref.watch(itemTypesProvider);
     final List<ItemTag> tags = ref.watch(itemTagsProvider);
 
-    final TextEditingController nameCtrl = useTextEditingController(text: existing?.itemName ?? '');
+    final TextEditingController nameCtrl = useTextEditingController(
+      text: existing?.itemName ?? '',
+    );
     final TextEditingController descCtrl = useTextEditingController(
       text: existing?.description ?? '',
     );
@@ -47,7 +53,8 @@ class _ItemFormDialog extends HookConsumerWidget {
       existing?.datetimeFound ?? DateTime.now(),
     );
 
-    final ValueNotifier<Map<String, String>> errors = useState<Map<String, String>>(const {});
+    final ValueNotifier<Map<String, String>> errors =
+        useState<Map<String, String>>(const {});
     final ValueNotifier<bool> submitting = useState(false);
 
     Future<void> submit() async {
@@ -87,7 +94,9 @@ class _ItemFormDialog extends HookConsumerWidget {
         claimerAddress: existing?.claimerAddress,
       );
 
-      final LostAndFoundItems notifier = ref.read(lostAndFoundItemsProvider.notifier);
+      final LostAndFoundItems notifier = ref.read(
+        lostAndFoundItemsProvider.notifier,
+      );
       if (existing == null) {
         await notifier.add(item);
       } else {
@@ -96,166 +105,115 @@ class _ItemFormDialog extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop(item);
     }
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      existing == null ? 'Add found item' : 'Edit item',
-                      style: context.textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Field(
-                      label: 'Item name',
-                      controller: nameCtrl,
-                      error: errors.value['name'],
-                      icon: Icons.inventory_2_outlined,
-                    ),
-                    _Field(
-                      label: 'Description (optional)',
-                      controller: descCtrl,
-                      icon: Icons.notes_rounded,
-                      maxLines: 2,
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            initialValue: typeId.value,
-                            decoration: const InputDecoration(
-                              labelText: 'Type',
-                              prefixIcon: Icon(Icons.category_outlined),
-                            ),
-                            items: [
-                              for (final t in types)
-                                DropdownMenuItem(
-                                  value: t.id,
-                                  child: Text(t.itemType),
-                                ),
-                            ],
-                            onChanged: (v) => typeId.value = v,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            initialValue: tagId.value,
-                            decoration: const InputDecoration(
-                              labelText: 'Priority tag',
-                              prefixIcon: Icon(Icons.priority_high_rounded),
-                            ),
-                            items: [
-                              for (final t in tags)
-                                DropdownMenuItem(
-                                  value: t.id,
-                                  child: Text(
-                                    '${t.priorityTag} · ${t.daysExpired}d',
-                                  ),
-                                ),
-                            ],
-                            onChanged: (v) => tagId.value = v,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _DateField(
-                      label: 'Date found',
-                      value: foundAt.value,
-                      onChanged: (d) => foundAt.value = d,
-                    ),
-                    _Field(
-                      label: 'Finder name',
-                      controller: finderCtrl,
-                      error: errors.value['finder'],
-                      icon: Icons.person_outline_rounded,
-                    ),
-                    _Field(
-                      label: 'Location found',
-                      controller: locationCtrl,
-                      error: errors.value['location'],
-                      icon: Icons.place_outlined,
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: context.colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.photo_outlined,
-                            size: 18,
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Image upload lands in a later batch — '
-                              'a gradient placeholder will be shown.',
-                              style: context.textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: submitting.value
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: submitting.value ? null : submit,
-                    child: submitting.value
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(existing == null ? 'Add' : 'Save'),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return AppResponsiveDialog(
+      title: existing == null ? 'Add found item' : 'Edit item',
+      actions: [
+        TextButton(
+          onPressed: submitting.value
+              ? null
+              : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
         ),
+        FilledButton(
+          onPressed: submitting.value ? null : submit,
+          child: submitting.value
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(existing == null ? 'Add' : 'Save'),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Field(
+            label: 'Item name',
+            controller: nameCtrl,
+            error: errors.value['name'],
+            icon: Icons.inventory_2_outlined,
+          ),
+          _Field(
+            label: 'Description (optional)',
+            controller: descCtrl,
+            icon: Icons.notes_rounded,
+            maxLines: 2,
+          ),
+          DropdownButtonFormField<String>(
+            initialValue: typeId.value,
+            decoration: const InputDecoration(
+              labelText: 'Type',
+              prefixIcon: Icon(Icons.category_outlined),
+            ),
+            items: [
+              for (final t in types)
+                DropdownMenuItem(value: t.id, child: Text(t.itemType)),
+            ],
+            onChanged: (v) => typeId.value = v,
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: tagId.value,
+            decoration: const InputDecoration(
+              labelText: 'Priority tag',
+              prefixIcon: Icon(Icons.priority_high_rounded),
+            ),
+            items: [
+              for (final t in tags)
+                DropdownMenuItem(
+                  value: t.id,
+                  child: Text('${t.priorityTag} · ${t.daysExpired}d'),
+                ),
+            ],
+            onChanged: (v) => tagId.value = v,
+          ),
+          const SizedBox(height: 12),
+          _DateField(
+            label: 'Date found',
+            value: foundAt.value,
+            onChanged: (d) => foundAt.value = d,
+          ),
+          _Field(
+            label: 'Finder name',
+            controller: finderCtrl,
+            error: errors.value['finder'],
+            icon: Icons.person_outline_rounded,
+          ),
+          _Field(
+            label: 'Location found',
+            controller: locationCtrl,
+            error: errors.value['location'],
+            icon: Icons.place_outlined,
+          ),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: context.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.4,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.photo_outlined,
+                  size: 18,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Image upload lands in a later batch — '
+                    'a gradient placeholder will be shown.',
+                    style: context.textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

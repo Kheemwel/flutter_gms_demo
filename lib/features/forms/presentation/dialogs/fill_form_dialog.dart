@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_gms_demo/core/models/user_account.dart';
 import 'package:flutter_gms_demo/features/audit_trail/providers/audit_log_notifier.dart';
 import 'package:flutter_gms_demo/features/signatures/presentation/signature_pad_dialog.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_gms_demo/shared/widgets/signature_preview.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -15,9 +16,10 @@ import 'package:flutter_gms_demo/features/forms/providers/forms_providers.dart';
 import 'package:flutter_gms_demo/features/notifications/providers/notifications_notifier.dart';
 
 Future<void> showFillFormDialog(BuildContext context, {required Form form}) {
-  return showDialog<void>(
+  return showResponsiveDialog<void>(
     context: context,
-    builder: (_) => _FillFormDialog(formId: form.id),
+    mobileMode: MobileDialogMode.fullScreen,
+    builder: (_, _) => _FillFormDialog(formId: form.id),
   );
 }
 
@@ -59,19 +61,14 @@ class _FillFormDialog extends HookConsumerWidget {
         signerRole != null &&
         Form.requiredSignersFor(form.formType).contains(signerRole);
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720, maxHeight: 800),
-        child: _FormBody(
-          form: form,
-          signerRole: signerRole,
-          editableKeys: editableKeys,
-          canEditFields: canEditFields,
-          canSign: canSign,
-          meId: me?.id,
-          meFullName: me?.fullName,
-        ),
-      ),
+    return _FormBody(
+      form: form,
+      signerRole: signerRole,
+      editableKeys: editableKeys,
+      canEditFields: canEditFields,
+      canSign: canSign,
+      meId: me?.id,
+      meFullName: me?.fullName,
     );
   }
 }
@@ -259,194 +256,131 @@ class _FormBody extends HookConsumerWidget {
       }
     }
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Header(
-          form: form,
-          canEditFields: canEditFields,
-          canSign: canSign,
-          signerRole: signerRole,
+    final String subtitleText = () {
+      if (form.status == FormStatus.complete) return 'Read-only view.';
+      final canDo = <String>[
+        if (canEditFields) 'fill your fields',
+        if (canSign) 'sign',
+      ];
+      if (canDo.isEmpty) return 'Read-only view.';
+      return 'You can ${canDo.join(' and ')} to move this forward.';
+    }();
+
+    return AppResponsiveDialog(
+      leading: CircleAvatar(
+        backgroundColor: context.colorScheme.primaryContainer,
+        child: Icon(
+          form.formType == FormType.violation
+              ? Icons.gavel_rounded
+              : Icons.home_work_rounded,
+          color: context.colorScheme.onPrimaryContainer,
         ),
-        const Divider(height: 1),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Status chips
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Chip(
-                      avatar: Icon(
-                        form.status == FormStatus.complete
-                            ? Icons.check_circle_rounded
-                            : Icons.pending_outlined,
-                        size: 16,
-                      ),
-                      label: Text(
-                        form.status == FormStatus.complete
-                            ? 'Completed'
-                            : 'In progress',
-                      ),
-                    ),
-                    Chip(
-                      avatar: const Icon(Icons.people_alt_outlined, size: 16),
-                      label: Text('${form.participants.length} participant(s)'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Form fields
-                ...fieldSpecs.map((spec) {
-                  final bool canEdit =
-                      canEditFields && editableKeys.contains(spec.key);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: canEdit
-                        ? _FormFieldInput(
-                            spec: spec,
-                            value: localFields.value[spec.key] ?? '',
-                            errorText: errors.value[spec.key],
-                            controller: controllers[spec.key]!,
-                            onChanged: (v) {
-                              final Map<String, String> next = {
-                                ...localFields.value,
-                              };
-                              next[spec.key] = v;
-                              localFields.value = next;
-                            },
-                          )
-                        : _ReadOnlyField(
-                            label: spec.label,
-                            value: localFields.value[spec.key] ?? '',
-                            required: spec.required,
-                            type: spec.type,
-                          ),
-                  );
-                }),
-
-                // Signatures
-                if (requiredSigners.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text('Signatures', style: context.textTheme.titleSmall),
-                  const SizedBox(height: 8),
-                  for (final role in requiredSigners)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _SignatureRow(
-                        role: role,
-                        signed: (currentSignatures[role] ?? '').isNotEmpty,
-                        signatureDataUrl: currentSignatures[role],
-                        canSign:
-                            canSign &&
-                            signerRole == role &&
-                            (currentSignatures[role] ?? '').isEmpty,
-                        onSign: sign,
-                      ),
-                    ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: submitting.value
-                    ? null
-                    : () => Navigator.of(context).pop(),
-                child: Text(canEditFields ? 'Cancel' : 'Close'),
-              ),
-              if (canEditFields) ...[
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: submitting.value ? null : save,
-                  child: submitting.value
-                      ? const SizedBox(width: 18, height: 18)
-                      : const Text('Save changes'),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.form,
-    required this.canEditFields,
-    required this.canSign,
-    required this.signerRole,
-  });
-
-  final Form form;
-  final bool canEditFields;
-  final bool canSign;
-  final SignerRole? signerRole;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 16, 12),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: context.colorScheme.primaryContainer,
-            child: Icon(
-              form.formType == FormType.violation
-                  ? Icons.gavel_rounded
-                  : Icons.home_work_rounded,
-              color: context.colorScheme.onPrimaryContainer,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${form.displayId} · ${form.formType.label}',
-                  style: context.textTheme.titleLarge,
-                ),
-                Text(_subtitle(), style: context.textTheme.bodySmall),
-              ],
-            ),
-          ),
-          if (signerRole != null)
-            Chip(
+      ),
+      title: '${form.displayId} · ${form.formType.label}',
+      subtitle: subtitleText,
+      headerTrailing: signerRole != null
+          ? Chip(
               avatar: const Icon(Icons.person_pin_rounded, size: 16),
               label: Text('You: ${signerRole!.label}'),
-            ),
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded),
+            )
+          : null,
+      actions: [
+        // Move the bottom footer buttons from _FormBody here
+        TextButton(
+          onPressed: submitting.value
+              ? null
+              : () => Navigator.of(context).pop(),
+          child: Text(canEditFields ? 'Cancel' : 'Close'),
+        ),
+        if (canEditFields) ...[
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: submitting.value ? null : save,
+            child: submitting.value
+                ? const SizedBox(width: 18, height: 18)
+                : const Text('Save changes'),
           ),
+        ],
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Keep your Status chips Wrap and ...fieldSpecs.map(...) here!
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Chip(
+                avatar: Icon(
+                  form.status == FormStatus.complete
+                      ? Icons.check_circle_rounded
+                      : Icons.pending_outlined,
+                  size: 16,
+                ),
+                label: Text(
+                  form.status == FormStatus.complete
+                      ? 'Completed'
+                      : 'In progress',
+                ),
+              ),
+              Chip(
+                avatar: const Icon(Icons.people_alt_outlined, size: 16),
+                label: Text('${form.participants.length} participant(s)'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          // Form fields
+          ...fieldSpecs.map((spec) {
+            final bool canEdit =
+                canEditFields && editableKeys.contains(spec.key);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: canEdit
+                  ? _FormFieldInput(
+                      spec: spec,
+                      value: localFields.value[spec.key] ?? '',
+                      errorText: errors.value[spec.key],
+                      controller: controllers[spec.key]!,
+                      onChanged: (v) {
+                        final Map<String, String> next = {...localFields.value};
+                        next[spec.key] = v;
+                        localFields.value = next;
+                      },
+                    )
+                  : _ReadOnlyField(
+                      label: spec.label,
+                      value: localFields.value[spec.key] ?? '',
+                      required: spec.required,
+                      type: spec.type,
+                    ),
+            );
+          }),
+
+          // Signatures
+          if (requiredSigners.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Signatures', style: context.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            for (final role in requiredSigners)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _SignatureRow(
+                  role: role,
+                  signed: (currentSignatures[role] ?? '').isNotEmpty,
+                  signatureDataUrl: currentSignatures[role],
+                  canSign:
+                      canSign &&
+                      signerRole == role &&
+                      (currentSignatures[role] ?? '').isEmpty,
+                  onSign: sign,
+                ),
+              ),
+          ],
         ],
       ),
     );
-  }
-
-  String _subtitle() {
-    if (form.status == FormStatus.complete) return 'Read-only view.';
-    final canDo = <String>[
-      if (canEditFields) 'fill your fields',
-      if (canSign) 'sign',
-    ];
-    if (canDo.isEmpty) return 'Read-only view.';
-    return 'You can ${canDo.join(' and ')} to move this forward.';
   }
 }
 

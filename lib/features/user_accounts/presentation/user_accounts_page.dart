@@ -452,10 +452,7 @@ class _UsersTable extends ConsumerWidget {
   }
 
   Future<void> _viewUser(BuildContext context, UserAccount user) {
-    return showDialog<void>(
-      context: context,
-      builder: (_) => ViewUserDialog(user: user),
-    );
+    return showViewUserDialog(context, user: user);
   }
 
   String _initials(String fullName) {

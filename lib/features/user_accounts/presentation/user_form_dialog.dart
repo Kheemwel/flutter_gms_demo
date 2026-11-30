@@ -1,4 +1,5 @@
 import 'package:flutter_gms_demo/core/extensions/user_role_x.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,9 +23,12 @@ Future<UserAccount?> showUserForm(
   required RoleKind kind,
   UserAccount? existing,
 }) {
-  return showDialog<UserAccount>(
+  return showResponsiveDialog<UserAccount>(
     context: context,
-    builder: (_) => _UserFormDialog(kind: kind, existing: existing),
+    mobileMode: MobileDialogMode.fullScreen,
+    maxWidth: 620,
+    maxHeight: 720,
+    builder: (_, _) => _UserFormDialog(kind: kind, existing: existing),
   );
 }
 
@@ -195,169 +199,148 @@ class _UserFormDialog extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop(account);
     }
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620, maxHeight: 720),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(existing: existing, kind: kind),
-            const Divider(height: 1),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _SectionLabel('Account'),
-                    _Field(
-                      label: 'First name',
-                      controller: firstNameCtrl,
-                      error: errors.value['firstName'],
-                      icon: Icons.person_outline_rounded,
-                    ),
-                    _Field(
-                      label: 'Last name',
-                      controller: lastNameCtrl,
-                      error: errors.value['lastName'],
-                      icon: Icons.person_outline_rounded,
-                    ),
-                    _Field(
-                      label: 'Email',
-                      controller: emailCtrl,
-                      error: errors.value['email'],
-                      icon: Icons.alternate_email_rounded,
-                      keyboard: TextInputType.emailAddress,
-                    ),
-                    if (existing == null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          'Password will be the demo default ("password") '
-                          'and the user will be prompted to change it.',
-                          style: context.textTheme.bodySmall,
-                        ),
-                      ),
+    return AppResponsiveDialog(
+      leading: CircleAvatar(
+        backgroundColor: context.colorScheme.primaryContainer,
+        child: Icon(kind.icon, color: context.colorScheme.onPrimaryContainer),
+      ),
+      title: existing == null ? 'Add ${kind.label}' : 'Edit ${kind.label}',
+      subtitle: existing == null
+          ? 'Fill in the details below.'
+          : 'Update the details and save.',
+      actions: [
+        TextButton(
+          onPressed: submitting.value
+              ? null
+              : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: submitting.value ? null : submit,
+          child: submitting.value
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(existing == null ? 'Create user' : 'Save changes'),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _SectionLabel('Account'),
+          _Field(
+            label: 'First name',
+            controller: firstNameCtrl,
+            error: errors.value['firstName'],
+            icon: Icons.person_outline_rounded,
+          ),
+          _Field(
+            label: 'Last name',
+            controller: lastNameCtrl,
+            error: errors.value['lastName'],
+            icon: Icons.person_outline_rounded,
+          ),
+          _Field(
+            label: 'Email',
+            controller: emailCtrl,
+            error: errors.value['email'],
+            icon: Icons.alternate_email_rounded,
+            keyboard: TextInputType.emailAddress,
+          ),
+          if (existing == null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Password will be the demo default ("password") '
+                'and the user will be prompted to change it.',
+                style: context.textTheme.bodySmall,
+              ),
+            ),
 
-                    if (kind == RoleKind.student) ...[
-                      const SizedBox(height: 24),
-                      const _SectionLabel('Student profile'),
-                      _Field(
-                        label: 'LRN (12 digits)',
-                        controller: lrnCtrl,
-                        error: errors.value['lrn'],
-                        icon: Icons.pin_outlined,
-                        keyboard: TextInputType.number,
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<GradeLevel>(
-                        initialValue: gradeLevel.value,
-                        decoration: const InputDecoration(
-                          labelText: 'Grade level',
-                          prefixIcon: Icon(Icons.school_outlined),
-                        ),
-                        items: [
-                          for (final g in GradeLevel.values)
-                            DropdownMenuItem<GradeLevel>(
-                              value: g,
-                              child: Text(g.label),
-                            ),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) gradeLevel.value = v;
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      const _SectionLabel('Parents (optional)'),
-                      _ParentCheckboxPicker(
-                        selectedIds: parentIds.value,
-                        onChanged: (v) => parentIds.value = v,
-                      ),
-                    ],
+          if (kind == RoleKind.student) ...[
+            const SizedBox(height: 24),
+            const _SectionLabel('Student profile'),
+            _Field(
+              label: 'LRN (12 digits)',
+              controller: lrnCtrl,
+              error: errors.value['lrn'],
+              icon: Icons.pin_outlined,
+              keyboard: TextInputType.number,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<GradeLevel>(
+              initialValue: gradeLevel.value,
+              decoration: const InputDecoration(
+                labelText: 'Grade level',
+                prefixIcon: Icon(Icons.school_outlined),
+              ),
+              items: [
+                for (final g in GradeLevel.values)
+                  DropdownMenuItem<GradeLevel>(value: g, child: Text(g.label)),
+              ],
+              onChanged: (v) {
+                if (v != null) gradeLevel.value = v;
+              },
+            ),
+            const SizedBox(height: 20),
+            const _SectionLabel('Parents (optional)'),
+            _ParentCheckboxPicker(
+              selectedIds: parentIds.value,
+              onChanged: (v) => parentIds.value = v,
+            ),
+          ],
 
-                    if (kind == RoleKind.parent) ...[
-                      const SizedBox(height: 24),
-                      const _SectionLabel('Parent profile'),
-                      _ChildPicker(
-                        selected: childIds.value,
-                        onChanged: (v) => childIds.value = v,
-                        error: errors.value['childIds'],
-                      ),
-                    ],
+          if (kind == RoleKind.parent) ...[
+            const SizedBox(height: 24),
+            const _SectionLabel('Parent profile'),
+            _ChildPicker(
+              selected: childIds.value,
+              onChanged: (v) => childIds.value = v,
+              error: errors.value['childIds'],
+            ),
+          ],
 
-                    if (kind == RoleKind.principal) ...[
-                      const SizedBox(height: 24),
-                      const _SectionLabel('Principal profile'),
-                      DropdownButtonFormField<PrincipalPosition>(
-                        initialValue: position.value,
-                        decoration: const InputDecoration(
-                          labelText: 'Position',
-                          prefixIcon: Icon(Icons.badge_outlined),
-                        ),
-                        items: [
-                          for (final p in PrincipalPosition.values)
-                            DropdownMenuItem<PrincipalPosition>(
-                              value: p,
-                              child: Text(p.label),
-                            ),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) position.value = v;
-                        },
-                      ),
-                    ],
+          if (kind == RoleKind.principal) ...[
+            const SizedBox(height: 24),
+            const _SectionLabel('Principal profile'),
+            DropdownButtonFormField<PrincipalPosition>(
+              initialValue: position.value,
+              decoration: const InputDecoration(
+                labelText: 'Position',
+                prefixIcon: Icon(Icons.badge_outlined),
+              ),
+              items: [
+                for (final p in PrincipalPosition.values)
+                  DropdownMenuItem<PrincipalPosition>(
+                    value: p,
+                    child: Text(p.label),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) position.value = v;
+              },
+            ),
+          ],
 
-                    if (errors.value['_'] != null) ...[
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: context.colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          errors.value['_']!,
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: context.colorScheme.onErrorContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+          if (errors.value['_'] != null) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: context.colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                errors.value['_']!,
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.colorScheme.onErrorContainer,
                 ),
               ),
             ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: submitting.value
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: submitting.value ? null : submit,
-                    child: submitting.value
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(
-                            existing == null ? 'Create user' : 'Save changes',
-                          ),
-                  ),
-                ],
-              ),
-            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -420,53 +403,6 @@ class _ParentCheckboxPicker extends ConsumerWidget {
                 onChanged(next);
               },
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.existing, required this.kind});
-
-  final UserAccount? existing;
-  final RoleKind kind;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 16, 12),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: context.colorScheme.primaryContainer,
-            child: Icon(
-              kind.icon,
-              color: context.colorScheme.onPrimaryContainer,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  existing == null ? 'Add ${kind.label}' : 'Edit ${kind.label}',
-                  style: context.textTheme.titleLarge,
-                ),
-                Text(
-                  existing == null
-                      ? 'Fill in the details below.'
-                      : 'Update the details and save.',
-                  style: context.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded),
-          ),
         ],
       ),
     );

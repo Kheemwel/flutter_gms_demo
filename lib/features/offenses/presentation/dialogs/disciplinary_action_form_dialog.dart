@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,9 +8,11 @@ Future<DisciplinaryAction?> showDisciplinaryActionForm(
   BuildContext context, {
   DisciplinaryAction? existing,
 }) {
-  return showDialog<DisciplinaryAction>(
+  return showResponsiveDialog<DisciplinaryAction>(
     context: context,
-    builder: (_) => _DisciplinaryActionFormDialog(existing: existing),
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 440,
+    builder: (_, _) => _DisciplinaryActionFormDialog(existing: existing),
   );
 }
 
@@ -20,7 +23,9 @@ class _DisciplinaryActionFormDialog extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController nameCtrl = useTextEditingController(text: existing?.name ?? '');
+    final TextEditingController nameCtrl = useTextEditingController(
+      text: existing?.name ?? '',
+    );
     final TextEditingController descCtrl = useTextEditingController(
       text: existing?.description ?? '',
     );
@@ -41,13 +46,22 @@ class _DisciplinaryActionFormDialog extends HookWidget {
       );
     }
 
-    return AlertDialog(
-      title: Text(
-        existing == null
-            ? 'Add disciplinary action'
-            : 'Edit disciplinary action',
-      ),
-      content: Column(
+    return AppResponsiveDialog(
+      title: existing == null
+          ? 'Add disciplinary action'
+          : 'Edit disciplinary action',
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: submit,
+          child: Text(existing == null ? 'Add' : 'Save'),
+        ),
+      ],
+
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
@@ -66,16 +80,6 @@ class _DisciplinaryActionFormDialog extends HookWidget {
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: submit,
-          child: Text(existing == null ? 'Add' : 'Save'),
-        ),
-      ],
     );
   }
 }

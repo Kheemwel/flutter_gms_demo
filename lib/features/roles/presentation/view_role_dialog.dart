@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,59 +13,30 @@ class ViewRoleDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 640),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(role.name, style: context.textTheme.titleLarge),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
+    return AppResponsiveDialog(
+      title: role.name,
+      contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Chip(
+                avatar: const Icon(Icons.category_rounded, size: 16),
+                label: Text(role.kind.label),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  Chip(
-                    avatar: const Icon(Icons.category_rounded, size: 16),
-                    label: Text(role.kind.label),
-                  ),
-                  Chip(
-                    avatar: const Icon(Icons.key_rounded, size: 16),
-                    label: Text('${role.privileges.length} privileges'),
-                  ),
-                ],
+              Chip(
+                avatar: const Icon(Icons.key_rounded, size: 16),
+                label: Text('${role.privileges.length} privileges'),
               ),
-            ),
-            const SizedBox(height: 8),
-            const Divider(height: 1),
-            Flexible(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                children: [
-                  for (final group in PrivilegeGroup.values)
-                    _GroupTile(group: group, privileges: role.privileges),
-                ],
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          for (final group in PrivilegeGroup.values)
+            _GroupTile(group: group, privileges: role.privileges),
+        ],
       ),
     );
   }

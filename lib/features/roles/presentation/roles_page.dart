@@ -1,4 +1,5 @@
 import 'package:flutter_gms_demo/shared/widgets/app_data_table.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,9 +83,12 @@ class _RolesPageState extends ConsumerState<RolesPage> {
   }
 
   Future<void> _openForm(BuildContext context, {Role? existing}) async {
-    final Role? result = await showDialog<Role>(
+    final Role? result = await showResponsiveDialog<Role>(
       context: context,
-      builder: (_) => RoleFormDialog(existing: existing),
+      mobileMode: MobileDialogMode.fullScreen,
+      maxWidth: 620,
+      maxHeight: 720,
+      builder: (_, _) => RoleFormDialog(existing: existing),
     );
     if (result == null) return;
     final RolesNotifier notifier = ref.read(rolesProvider.notifier);
@@ -96,9 +100,12 @@ class _RolesPageState extends ConsumerState<RolesPage> {
   }
 
   Future<void> _view(BuildContext context, Role role) {
-    return showDialog<void>(
+    return showResponsiveDialog<void>(
       context: context,
-      builder: (_) => ViewRoleDialog(role: role),
+      mobileMode: MobileDialogMode.bottomSheet,
+      maxWidth: 520,
+      maxHeight: 640,
+      builder: (_, _) => ViewRoleDialog(role: role),
     );
   }
 

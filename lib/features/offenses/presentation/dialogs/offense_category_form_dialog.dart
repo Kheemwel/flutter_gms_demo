@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,9 +8,11 @@ Future<OffenseCategory?> showOffenseCategoryForm(
   BuildContext context, {
   OffenseCategory? existing,
 }) {
-  return showDialog<OffenseCategory>(
+  return showResponsiveDialog<OffenseCategory>(
     context: context,
-    builder: (_) => _OffenseCategoryFormDialog(existing: existing),
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 440,
+    builder: (_, _) => _OffenseCategoryFormDialog(existing: existing),
   );
 }
 
@@ -20,7 +23,9 @@ class _OffenseCategoryFormDialog extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController ctrl = useTextEditingController(text: existing?.name ?? '');
+    final TextEditingController ctrl = useTextEditingController(
+      text: existing?.name ?? '',
+    );
     final ValueNotifier<String?> error = useState<String?>(null);
 
     void submit() {
@@ -37,17 +42,8 @@ class _OffenseCategoryFormDialog extends HookWidget {
       );
     }
 
-    return AlertDialog(
-      title: Text(existing == null ? 'Add category' : 'Edit category'),
-      content: TextField(
-        controller: ctrl,
-        autofocus: true,
-        decoration: InputDecoration(
-          labelText: 'Category name',
-          errorText: error.value,
-        ),
-        onSubmitted: (_) => submit(),
-      ),
+    return AppResponsiveDialog(
+      title: existing == null ? 'Add category' : 'Edit category',
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
@@ -58,6 +54,15 @@ class _OffenseCategoryFormDialog extends HookWidget {
           child: Text(existing == null ? 'Add' : 'Save'),
         ),
       ],
+      child: TextField(
+        controller: ctrl,
+        autofocus: true,
+        decoration: InputDecoration(
+          labelText: 'Category name',
+          errorText: error.value,
+        ),
+        onSubmitted: (_) => submit(),
+      ),
     );
   }
 }

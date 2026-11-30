@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,9 +16,13 @@ Future<StudentIndividualInventory?> showInventoryFormDialog(
   required UserAccount student,
   StudentIndividualInventory? existing,
 }) {
-  return showDialog<StudentIndividualInventory>(
+  return showResponsiveDialog<StudentIndividualInventory>(
     context: context,
-    builder: (_) => _InventoryFormDialog(student: student, existing: existing),
+    mobileMode: MobileDialogMode.fullScreen,
+    maxWidth: 720,
+    maxHeight: 800,
+    builder: (_, _) =>
+        _InventoryFormDialog(student: student, existing: existing),
   );
 }
 
@@ -84,7 +89,9 @@ class _InventoryFormDialog extends HookConsumerWidget {
       text: existing?.generalAverage ?? '',
     );
 
-    final ValueNotifier<DateTime?> birthday = useState<DateTime?>(existing?.birthday);
+    final ValueNotifier<DateTime?> birthday = useState<DateTime?>(
+      existing?.birthday,
+    );
     final ValueNotifier<GradeLevel?> previousGradeLevel = useState<GradeLevel?>(
       existing?.previousGradeLevel,
     );
@@ -94,7 +101,8 @@ class _InventoryFormDialog extends HookConsumerWidget {
       submitting.value = true;
 
       final UserAccount? me = ref.read(authProvider);
-      final String id = existing?.id ?? 'inv-${DateTime.now().microsecondsSinceEpoch}';
+      final String id =
+          existing?.id ?? 'inv-${DateTime.now().microsecondsSinceEpoch}';
 
       final updated = StudentIndividualInventory(
         id: id,
@@ -142,216 +150,146 @@ class _InventoryFormDialog extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop(updated);
     }
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720, maxHeight: 800),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          existing == null
-                              ? 'Add student inventory'
-                              : 'Edit student inventory',
-                          style: context.textTheme.titleLarge,
-                        ),
-                        Text(
-                          student.fullName,
-                          style: context.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
+    return AppResponsiveDialog(
+      title: existing == null
+          ? 'Add student inventory'
+          : 'Edit student inventory',
+      subtitle: student.fullName,
+      actions: [
+        TextButton(
+          onPressed: submitting.value
+              ? null
+              : () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: submitting.value ? null : save,
+          child: submitting.value
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(existing == null ? 'Create' : 'Save'),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _SectionHeader('Basic information'),
+          _Field(label: 'Middle name', controller: middleNameCtrl),
+          _DateField(
+            label: 'Birthday',
+            value: birthday.value,
+            onChanged: (d) => birthday.value = d,
+          ),
+          _Field(label: 'Address', controller: addressCtrl, maxLines: 2),
+          Row(
+            children: [
+              Expanded(
+                child: _Field(label: 'Religion', controller: religionCtrl),
               ),
-            ),
-            const Divider(height: 1),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _SectionHeader('Basic information'),
-                    _Field(label: 'Middle name', controller: middleNameCtrl),
-                    _DateField(
-                      label: 'Birthday',
-                      value: birthday.value,
-                      onChanged: (d) => birthday.value = d,
-                    ),
-                    _Field(
-                      label: 'Address',
-                      controller: addressCtrl,
-                      maxLines: 2,
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _Field(
-                            label: 'Religion',
-                            controller: religionCtrl,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _Field(
-                            label: 'Nationality',
-                            controller: nationalityCtrl,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const _SectionHeader('Family'),
-                    _Field(label: "Father's name", controller: fatherNameCtrl),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _Field(
-                            label: "Father's contact",
-                            controller: fatherContactCtrl,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _Field(
-                            label: "Father's occupation",
-                            controller: fatherOccupationCtrl,
-                          ),
-                        ),
-                      ],
-                    ),
-                    _Field(label: "Mother's name", controller: motherNameCtrl),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _Field(
-                            label: "Mother's contact",
-                            controller: motherContactCtrl,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _Field(
-                            label: "Mother's occupation",
-                            controller: motherOccupationCtrl,
-                          ),
-                        ),
-                      ],
-                    ),
-                    _Field(
-                      label: "Guardian's name",
-                      controller: guardianNameCtrl,
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _Field(
-                            label: "Guardian's contact",
-                            controller: guardianContactCtrl,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _Field(
-                            label: 'Relationship',
-                            controller: guardianRelationCtrl,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const _SectionHeader('Health'),
-                    _Field(
-                      label: 'Health conditions',
-                      controller: healthConditionsCtrl,
-                      maxLines: 2,
-                    ),
-                    _Field(
-                      label: 'Allergies',
-                      controller: allergiesCtrl,
-                      maxLines: 2,
-                    ),
-                    _Field(
-                      label: 'Medications',
-                      controller: medicationsCtrl,
-                      maxLines: 2,
-                    ),
-
-                    const _SectionHeader('Academic background'),
-                    _Field(
-                      label: 'Previous school',
-                      controller: previousSchoolCtrl,
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<GradeLevel?>(
-                      initialValue: previousGradeLevel.value,
-                      decoration: const InputDecoration(
-                        labelText: 'Previous grade level',
-                        prefixIcon: Icon(Icons.school_outlined),
-                      ),
-                      items: [
-                        const DropdownMenuItem<GradeLevel?>(
-                          value: null,
-                          child: Text('Not specified'),
-                        ),
-                        for (final g in GradeLevel.values)
-                          DropdownMenuItem<GradeLevel?>(
-                            value: g,
-                            child: Text(g.label),
-                          ),
-                      ],
-                      onChanged: (v) => previousGradeLevel.value = v,
-                    ),
-                    const SizedBox(height: 12),
-                    _Field(
-                      label: 'General average',
-                      controller: generalAverageCtrl,
-                    ),
-                  ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Field(
+                  label: 'Nationality',
+                  controller: nationalityCtrl,
                 ),
               ),
-            ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: submitting.value
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: submitting.value ? null : save,
-                    child: submitting.value
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(existing == null ? 'Create' : 'Save'),
-                  ),
-                ],
+            ],
+          ),
+
+          const _SectionHeader('Family'),
+          _Field(label: "Father's name", controller: fatherNameCtrl),
+          Row(
+            children: [
+              Expanded(
+                child: _Field(
+                  label: "Father's contact",
+                  controller: fatherContactCtrl,
+                ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Field(
+                  label: "Father's occupation",
+                  controller: fatherOccupationCtrl,
+                ),
+              ),
+            ],
+          ),
+          _Field(label: "Mother's name", controller: motherNameCtrl),
+          Row(
+            children: [
+              Expanded(
+                child: _Field(
+                  label: "Mother's contact",
+                  controller: motherContactCtrl,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Field(
+                  label: "Mother's occupation",
+                  controller: motherOccupationCtrl,
+                ),
+              ),
+            ],
+          ),
+          _Field(label: "Guardian's name", controller: guardianNameCtrl),
+          Row(
+            children: [
+              Expanded(
+                child: _Field(
+                  label: "Guardian's contact",
+                  controller: guardianContactCtrl,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Field(
+                  label: 'Relationship',
+                  controller: guardianRelationCtrl,
+                ),
+              ),
+            ],
+          ),
+
+          const _SectionHeader('Health'),
+          _Field(
+            label: 'Health conditions',
+            controller: healthConditionsCtrl,
+            maxLines: 2,
+          ),
+          _Field(label: 'Allergies', controller: allergiesCtrl, maxLines: 2),
+          _Field(
+            label: 'Medications',
+            controller: medicationsCtrl,
+            maxLines: 2,
+          ),
+
+          const _SectionHeader('Academic background'),
+          _Field(label: 'Previous school', controller: previousSchoolCtrl),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<GradeLevel?>(
+            initialValue: previousGradeLevel.value,
+            decoration: const InputDecoration(
+              labelText: 'Previous grade level',
+              prefixIcon: Icon(Icons.school_outlined),
             ),
-          ],
-        ),
+            items: [
+              const DropdownMenuItem<GradeLevel?>(
+                value: null,
+                child: Text('Not specified'),
+              ),
+              for (final g in GradeLevel.values)
+                DropdownMenuItem<GradeLevel?>(value: g, child: Text(g.label)),
+            ],
+            onChanged: (v) => previousGradeLevel.value = v,
+          ),
+          const SizedBox(height: 12),
+          _Field(label: 'General average', controller: generalAverageCtrl),
+        ],
       ),
     );
   }
@@ -369,7 +307,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 12),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Text(title, style: context.textTheme.titleSmall),
     );
   }

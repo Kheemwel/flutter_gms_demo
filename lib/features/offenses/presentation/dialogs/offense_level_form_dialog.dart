@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,9 +8,11 @@ Future<OffenseLevel?> showOffenseLevelForm(
   BuildContext context, {
   OffenseLevel? existing,
 }) {
-  return showDialog<OffenseLevel>(
+  return showResponsiveDialog<OffenseLevel>(
     context: context,
-    builder: (_) => _OffenseLevelFormDialog(existing: existing),
+    mobileMode: MobileDialogMode.bottomSheet,
+    maxWidth: 440,
+    builder: (_, _) => _OffenseLevelFormDialog(existing: existing),
   );
 }
 
@@ -20,7 +23,9 @@ class _OffenseLevelFormDialog extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextEditingController nameCtrl = useTextEditingController(text: existing?.name ?? '');
+    final TextEditingController nameCtrl = useTextEditingController(
+      text: existing?.name ?? '',
+    );
     final TextEditingController severityCtrl = useTextEditingController(
       text: existing?.severity.toString() ?? '1',
     );
@@ -46,9 +51,19 @@ class _OffenseLevelFormDialog extends HookWidget {
       );
     }
 
-    return AlertDialog(
-      title: Text(existing == null ? 'Add level' : 'Edit level'),
-      content: Column(
+    return AppResponsiveDialog(
+      title: existing == null ? 'Add level' : 'Edit level',
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: submit,
+          child: Text(existing == null ? 'Add' : 'Save'),
+        ),
+      ],
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
@@ -77,16 +92,6 @@ class _OffenseLevelFormDialog extends HookWidget {
           ],
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: submit,
-          child: Text(existing == null ? 'Add' : 'Save'),
-        ),
-      ],
     );
   }
 }

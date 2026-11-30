@@ -4,6 +4,7 @@ import 'package:flutter_gms_demo/core/models/user_role.dart';
 import 'package:flutter_gms_demo/features/audit_trail/providers/audit_log_notifier.dart';
 import 'package:flutter_gms_demo/features/forms/form_helpers.dart';
 import 'package:flutter_gms_demo/features/student_records/providers/student_records_notifier.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Form;
@@ -20,9 +21,10 @@ Future<Form?> showCreateFormDialog(
   BuildContext context, {
   required FormType type,
 }) {
-  return showDialog<Form>(
+  return showResponsiveDialog<Form>(
     context: context,
-    builder: (_) => _CreateFormDialog(type: type),
+    mobileMode: MobileDialogMode.fullScreen,
+    builder: (_, _) => _CreateFormDialog(type: type),
   );
 }
 
@@ -195,167 +197,117 @@ class _CreateFormDialog extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop(form);
     }
 
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 700),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Create ${type.label}',
-                      style: context.textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
+    return AppResponsiveDialog(
+      title: 'Create ${type.label}',
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: submit, child: const Text('Create')),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DropdownButtonFormField<String>(
+            initialValue: teacherId.value,
+            decoration: InputDecoration(
+              labelText: 'Teacher',
+              prefixIcon: const Icon(Icons.co_present_rounded),
+              errorText: errors.value['teacher'],
             ),
-            const Divider(height: 1),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DropdownButtonFormField<String>(
-                      initialValue: teacherId.value,
-                      decoration: InputDecoration(
-                        labelText: 'Teacher',
-                        prefixIcon: const Icon(Icons.co_present_rounded),
-                        errorText: errors.value['teacher'],
-                      ),
-                      items: [
-                        for (final t in teachers)
-                          DropdownMenuItem(
-                            value: t.id,
-                            child: Text(t.fullName),
-                          ),
-                      ],
-                      onChanged: (v) => teacherId.value = v,
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      type == FormType.violation
-                          ? 'Students involved'
-                          : 'Student',
-                      style: context.textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    if (students.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          type == FormType.homeVisitation
-                              ? 'No students with a linked parent. Link a parent to a '
-                                    'student from Students → (student) → Parents, or via '
-                                    'User Accounts → add parent.'
-                              : 'No students available.',
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: context.colorScheme.outlineVariant,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      constraints: const BoxConstraints(maxHeight: 260),
-                      child: ListView(
-                        shrinkWrap: true,
-                        children: [
-                          if (type == FormType.homeVisitation) ...[
-                            RadioGroup<String>(
-                              groupValue: studentIds.value.isEmpty
-                                  ? null
-                                  : studentIds.value.first,
-                              onChanged: (v) {
-                                if (v == null) return;
-                                studentIds.value = {v};
-                              },
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  for (final s in students)
-                                    RadioListTile<String>(
-                                      dense: true,
-                                      value: s.id,
-                                      title: Text(s.fullName),
-                                      subtitle: Text(s.email),
-                                      controlAffinity:
-                                          ListTileControlAffinity.leading,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ] else ...[
-                            // Multi-select: checkboxes stay the same
-                            for (final s in students)
-                              CheckboxListTile(
-                                dense: true,
-                                title: Text(s.fullName),
-                                subtitle: Text(s.email),
-                                value: studentIds.value.contains(s.id),
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                onChanged: (v) {
-                                  final next = Set<String>.from(
-                                    studentIds.value,
-                                  );
-                                  if (v ?? false) {
-                                    next.add(s.id);
-                                  } else {
-                                    next.remove(s.id);
-                                  }
-                                  studentIds.value = next;
-                                },
-                              ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (errors.value['students'] != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        errors.value['students']!,
-                        style: context.textTheme.bodySmall?.copyWith(
-                          color: context.colorScheme.error,
-                        ),
-                      ),
-                    ],
-                  ],
+            items: [
+              for (final t in teachers)
+                DropdownMenuItem(value: t.id, child: Text(t.fullName)),
+            ],
+            onChanged: (v) => teacherId.value = v,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            type == FormType.violation ? 'Students involved' : 'Student',
+            style: context.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 8),
+          if (students.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                type == FormType.homeVisitation
+                    ? 'No students with a linked parent. Link a parent to a '
+                          'student from Students → (student) → Parents, or via '
+                          'User Accounts → add parent.'
+                    : 'No students available.',
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: context.colorScheme.outlineVariant),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            constraints: const BoxConstraints(maxHeight: 260),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                if (type == FormType.homeVisitation) ...[
+                  RadioGroup<String>(
+                    groupValue: studentIds.value.isEmpty
+                        ? null
+                        : studentIds.value.first,
+                    onChanged: (v) {
+                      if (v == null) return;
+                      studentIds.value = {v};
+                    },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final s in students)
+                          RadioListTile<String>(
+                            dense: true,
+                            value: s.id,
+                            title: Text(s.fullName),
+                            subtitle: Text(s.email),
+                            controlAffinity: ListTileControlAffinity.leading,
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  FilledButton(onPressed: submit, child: const Text('Create')),
+                ] else ...[
+                  // Multi-select: checkboxes stay the same
+                  for (final s in students)
+                    CheckboxListTile(
+                      dense: true,
+                      title: Text(s.fullName),
+                      subtitle: Text(s.email),
+                      value: studentIds.value.contains(s.id),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: (v) {
+                        final next = Set<String>.from(studentIds.value);
+                        if (v ?? false) {
+                          next.add(s.id);
+                        } else {
+                          next.remove(s.id);
+                        }
+                        studentIds.value = next;
+                      },
+                    ),
                 ],
+              ],
+            ),
+          ),
+          if (errors.value['students'] != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              errors.value['students']!,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colorScheme.error,
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
