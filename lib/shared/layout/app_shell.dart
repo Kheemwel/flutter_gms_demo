@@ -257,6 +257,7 @@ class _TopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = context.colorScheme;
+    final bool isMobile = context.isMobile;
     final List<AppNotification> notifications = ref.watch(
       appNotificationsProvider,
     );
@@ -265,7 +266,10 @@ class _TopBar extends ConsumerWidget {
         .length;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 8 : 20,
+        vertical: 12,
+      ),
       child: Row(
         children: [
           if (onMenuTap != null) ...[
@@ -276,18 +280,23 @@ class _TopBar extends ConsumerWidget {
             ),
             const SizedBox(width: 4),
           ],
-          Text(
-            ref.watch(siteContentProvider.select((selector) => selector.title)),
-            style: context.textTheme.titleMedium,
-            overflow: TextOverflow.ellipsis,
+          Expanded(
+            child: Text(
+              ref.watch(siteContentProvider.select((s) => s.title)),
+              style: context.textTheme.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-          const Spacer(),
-          IconButton(
-            tooltip: 'User manual',
-            onPressed: () => context.go('/app/help'),
-            icon: const Icon(Icons.help_outline_rounded),
-          ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
+          if (!isMobile) ...[
+            IconButton(
+              tooltip: 'User manual',
+              onPressed: () => context.go('/app/help'),
+              icon: const Icon(Icons.help_outline_rounded),
+            ),
+            const SizedBox(width: 4),
+          ],
           PopupMenuButton<String>(
             tooltip: 'Notifications',
             offset: const Offset(0, 44),
@@ -353,7 +362,7 @@ class _TopBar extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: isMobile ? 4 : 8),
           PopupMenuButton<String>(
             offset: const Offset(0, 44),
             tooltip: 'Account',
@@ -362,13 +371,15 @@ class _TopBar extends ConsumerWidget {
                 context.go('/app/profile');
               } else if (value == 'password') {
                 context.go('/app/profile/change-password');
+              } else if (value == 'manual') {
+                context.go('/app/help');
               } else if (value == 'logout') {
                 ref.read(authProvider.notifier).logout();
                 context.go('/');
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(
+            itemBuilder: (_) => [
+              const PopupMenuItem(
                 value: 'profile',
                 child: ListTile(
                   dense: true,
@@ -377,7 +388,7 @@ class _TopBar extends ConsumerWidget {
                   title: Text('My profile'),
                 ),
               ),
-              PopupMenuItem(
+              const PopupMenuItem(
                 value: 'password',
                 child: ListTile(
                   dense: true,
@@ -386,8 +397,20 @@ class _TopBar extends ConsumerWidget {
                   title: Text('Change password'),
                 ),
               ),
-              PopupMenuDivider(),
-              PopupMenuItem(
+              if (isMobile) ...[
+                const PopupMenuDivider(),
+                const PopupMenuItem(
+                  value: 'manual',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.help_outline_rounded),
+                    title: Text('User manual'),
+                  ),
+                ),
+              ],
+              const PopupMenuDivider(),
+              const PopupMenuItem(
                 value: 'logout',
                 child: ListTile(
                   dense: true,
@@ -397,33 +420,41 @@ class _TopBar extends ConsumerWidget {
                 ),
               ),
             ],
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: context.colorScheme.primaryContainer,
-                  child: Text(
-                    user.firstName.substring(0, 1).toUpperCase(),
-                    style: TextStyle(
-                      color: context.colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: scheme.primaryContainer,
+                      child: Text(
+                        user.firstName.substring(0, 1).toUpperCase(),
+                        style: TextStyle(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                // On narrow viewports, hide name + email to save space.
-                if (!context.isMobile) ...[
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(user.fullName, style: context.textTheme.labelLarge),
-                      Text(user.email, style: context.textTheme.bodySmall),
+                    // On narrow viewports, hide name + email to save space.
+                    if (!isMobile) ...[
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            user.fullName,
+                            style: context.textTheme.labelLarge,
+                          ),
+                          Text(user.email, style: context.textTheme.bodySmall),
+                        ],
+                      ),
                     ],
-                  ),
-                ],
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ],
