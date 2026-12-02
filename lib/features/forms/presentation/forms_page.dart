@@ -27,45 +27,40 @@ class FormsPage extends ConsumerWidget {
       subtitle:
           'Forms assigned to you. Complete every required field and '
           'sign to mark them done.',
-      actions: [
-        if (canCreate) ...[
-          FilledButton.icon(
-            onPressed: () async {
-              final Form? created = await showCreateFormDialog(
-                context,
-                type: FormType.violation,
-              );
-              if (created != null && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${created.displayId} created.')),
-                );
-              }
-            },
-            icon: const Icon(Icons.gavel_rounded),
-            label: const Text('New violation form'),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.tertiary,
-              foregroundColor: Theme.of(context).colorScheme.onTertiary,
-            ),
-            onPressed: () async {
-              final Form? created = await showCreateFormDialog(
-                context,
-                type: FormType.homeVisitation,
-              );
-              if (created != null && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${created.displayId} created.')),
-                );
-              }
-            },
-            icon: const Icon(Icons.home_work_rounded),
-            label: const Text('New home visitation'),
-          ),
-        ],
-      ],
+      primaryActions: canCreate
+          ? [
+              AppPageAction(
+                label: 'New violation form',
+                icon: Icons.gavel_rounded,
+                onPressed: () async {
+                  final Form? created = await showCreateFormDialog(
+                    context,
+                    type: FormType.violation,
+                  );
+                  if (created != null && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('${created.displayId} created.')),
+                    );
+                  }
+                },
+              ),
+              AppPageAction(
+                label: 'New home visitation',
+                icon: Icons.home_work_rounded,
+                onPressed: () async {
+                  final Form? created = await showCreateFormDialog(
+                    context,
+                    type: FormType.homeVisitation,
+                  );
+                  if (created != null && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('${created.displayId} created.')),
+                    );
+                  }
+                },
+              ),
+            ]
+          : const [],
       child: AppTabs(
         tabs: [
           AppTabSpec(label: 'To Fill', count: mine.toFill.length),

@@ -21,26 +21,6 @@ class ScheduleTagsTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            FilledButton.icon(
-              onPressed: () async {
-                final GuidanceScheduleTag? created = await showScheduleTagForm(
-                  context,
-                );
-                if (created != null) {
-                  await ref
-                      .read(guidanceScheduleTagsProvider.notifier)
-                      .add(created);
-                }
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add tag'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         AppDataTable<GuidanceScheduleTag>(
           columns: [
             AppDataTableColumn(

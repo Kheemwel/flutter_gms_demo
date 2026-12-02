@@ -14,11 +14,13 @@ class AppTabs extends HookWidget {
     required this.tabs,
     required this.children,
     this.expandBody = false,
+    this.onTabChanged,
   });
 
   final List<AppTabSpec> tabs;
   final List<Widget> children;
   final bool expandBody;
+  final ValueChanged<int>? onTabChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +60,10 @@ class AppTabs extends HookWidget {
               labelColor: context.colorScheme.onSurface,
               unselectedLabelColor: context.colorScheme.onSurfaceVariant,
               labelStyle: context.textTheme.labelLarge,
-              onTap: (index) => selectedIndex.value = index,
+              onTap: (index) {
+                selectedIndex.value = index;
+                onTabChanged?.call(index);
+              },
               tabs: [
                 for (final AppTabSpec spec in tabs)
                   Tab(

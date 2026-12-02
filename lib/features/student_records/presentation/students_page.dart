@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_resource_toolbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,42 +28,37 @@ class StudentsPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Search by name, email, or LRN…',
-                    prefixIcon: Icon(Icons.search_rounded),
-                  ),
-                  onChanged: (v) =>
-                      ref.read(studentSearchProvider.notifier).state = v,
-                ),
-              ),
-              const SizedBox(width: 12),
+          AppResourceToolbar(
+            searchHint: 'Search by name, email, or LRN…',
+            initialSearch: search,
+            onSearchChanged: (v) =>
+                ref.read(studentSearchProvider.notifier).state = v,
+            inlineFilters: [
               SizedBox(
-                width: 220,
-                child: DropdownButtonFormField<GradeLevel?>(
-                  initialValue: grade,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.filter_alt_outlined),
-                  ),
-                  items: [
-                    const DropdownMenuItem<GradeLevel?>(
-                      value: null,
-                      child: Text('All grade levels'),
-                    ),
-                    for (final g in GradeLevel.values)
-                      DropdownMenuItem<GradeLevel?>(
-                        value: g,
-                        child: Text(g.label),
-                      ),
-                  ],
+                width: 200,
+                child: _GradeFilterDropdown(
+                  value: grade,
                   onChanged: (v) =>
                       ref.read(studentGradeFilterProvider.notifier).state = v,
                 ),
               ),
             ],
+            activeFilters: [
+              if (grade != null)
+                AppActiveFilterChip(
+                  label: 'Grade: ${grade.label}',
+                  onDeleted: () =>
+                      ref.read(studentGradeFilterProvider.notifier).state =
+                          null,
+                ),
+            ],
+            mobileFilterSheetBuilder: (sheetContext) => _GradeFilterDropdown(
+              value: grade,
+              onChanged: (v) {
+                ref.read(studentGradeFilterProvider.notifier).state = v;
+                Navigator.pop(sheetContext);
+              },
+            ),
           ),
           const SizedBox(height: 12),
           students.isEmpty
@@ -132,5 +128,32 @@ class StudentsPage extends ConsumerWidget {
 
   Future<void> _open(BuildContext context, UserAccount student) async {
     await showStudentDetailDialog(context, studentId: student.id);
+  }
+}
+
+class _GradeFilterDropdown extends StatelessWidget {
+  const _GradeFilterDropdown({required this.value, required this.onChanged});
+
+  final GradeLevel? value;
+  final ValueChanged<GradeLevel?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<GradeLevel?>(
+      initialValue: value,
+      decoration: const InputDecoration(
+        labelText: 'Grade Level',
+        prefixIcon: Icon(Icons.filter_alt_outlined),
+      ),
+      items: [
+        const DropdownMenuItem<GradeLevel?>(
+          value: null,
+          child: Text('All grade levels'),
+        ),
+        for (final level in GradeLevel.values)
+          DropdownMenuItem<GradeLevel?>(value: level, child: Text(level.label)),
+      ],
+      onChanged: onChanged,
+    );
   }
 }

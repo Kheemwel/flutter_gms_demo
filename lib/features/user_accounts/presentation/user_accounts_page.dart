@@ -3,6 +3,7 @@ import 'package:flutter_gms_demo/core/models/role.dart';
 import 'package:flutter_gms_demo/features/user_accounts/presentation/role_picker_dialog.dart';
 import 'package:flutter_gms_demo/features/user_accounts/presentation/user_form_dialog.dart';
 import 'package:flutter_gms_demo/shared/widgets/app_data_table.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_resource_toolbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,23 +38,22 @@ class UserAccountsPage extends ConsumerWidget {
       subtitle:
           'All users in the system. Archive to hide without deleting; '
           'archived accounts can be restored at any time.',
-      actions: [
-        if (canManage)
-          FilledButton.icon(
-            // TODO(Batch 3 part 2): open add-user flow
-            onPressed: () => _openAddFlow(context, ref),
-            icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: const Text('Add user'),
-          ),
-        const SizedBox(width: 8),
-        if (canManage)
-          OutlinedButton.icon(
-            // TODO(Batch 9): CSV import dialog
-            onPressed: () => _showPlaceholder(context, 'Import CSV'),
-            icon: const Icon(Icons.upload_file_rounded),
-            label: const Text('Import'),
-          ),
-      ],
+      primaryAction: canManage
+          ? AppPageAction(
+              label: 'Add user',
+              icon: Icons.person_add_alt_1_rounded,
+              onPressed: () => _openAddFlow(context, ref),
+            )
+          : null,
+      secondaryActions: canManage
+          ? [
+              AppPageAction(
+                label: 'Import',
+                icon: Icons.upload_file_rounded,
+                onPressed: () => _showPlaceholder(context, 'Import CSV'),
+              ),
+            ]
+          : const [],
       child: AppTabs(
         tabs: [
           AppTabSpec(label: 'Active', count: counts.active),
@@ -121,13 +121,37 @@ class _UserListViewState extends ConsumerState<_UserListView>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _FiltersRow(
-          search: search,
-          roleFilter: roleFilter,
-          onSearch: (v) =>
+        AppResourceToolbar(
+          searchHint: 'Search by name or email…',
+          initialSearch: search,
+          onSearchChanged: (v) =>
               ref.read(userAccountSearchProvider.notifier).state = v,
-          onRoleFilter: (v) =>
-              ref.read(userAccountRoleFilterProvider.notifier).state = v,
+          inlineFilters: [
+            SizedBox(
+              width: 200,
+              child: _RoleFilterDropdown(
+                value: roleFilter,
+                onChanged: (v) =>
+                    ref.read(userAccountRoleFilterProvider.notifier).state = v,
+              ),
+            ),
+          ],
+          activeFilters: [
+            if (roleFilter != null)
+              AppActiveFilterChip(
+                label: 'Role: ${roleFilter.label}',
+                onDeleted: () =>
+                    ref.read(userAccountRoleFilterProvider.notifier).state =
+                        null,
+              ),
+          ],
+          mobileFilterSheetBuilder: (sheetContext) => _RoleFilterDropdown(
+            value: roleFilter,
+            onChanged: (v) {
+              ref.read(userAccountRoleFilterProvider.notifier).state = v;
+              Navigator.pop(sheetContext);
+            },
+          ),
         ),
         const SizedBox(height: 12),
         users.isEmpty
@@ -154,55 +178,29 @@ class _UserListViewState extends ConsumerState<_UserListView>
   }
 }
 
-class _FiltersRow extends ConsumerWidget {
-  const _FiltersRow({
-    required this.search,
-    required this.roleFilter,
-    required this.onSearch,
-    required this.onRoleFilter,
-  });
+class _RoleFilterDropdown extends StatelessWidget {
+  const _RoleFilterDropdown({required this.value, required this.onChanged});
 
-  final String search;
-  final RoleKind? roleFilter;
-  final ValueChanged<String> onSearch;
-  final ValueChanged<RoleKind?> onRoleFilter;
+  final RoleKind? value;
+  final ValueChanged<RoleKind?> onChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            decoration: const InputDecoration(
-              hintText: 'Search by name or email…',
-              prefixIcon: Icon(Icons.search_rounded),
-            ),
-            onChanged: onSearch,
-          ),
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<RoleKind?>(
+      initialValue: value,
+      decoration: const InputDecoration(
+        labelText: 'Role',
+        prefixIcon: Icon(Icons.filter_alt_outlined),
+      ),
+      items: [
+        const DropdownMenuItem<RoleKind?>(
+          value: null,
+          child: Text('All roles'),
         ),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 220,
-          child: DropdownButtonFormField<RoleKind?>(
-            initialValue: roleFilter,
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.filter_alt_outlined),
-            ),
-            items: [
-              const DropdownMenuItem<RoleKind?>(
-                value: null,
-                child: Text('All roles'),
-              ),
-              for (final kind in RoleKind.values)
-                DropdownMenuItem<RoleKind?>(
-                  value: kind,
-                  child: Text(kind.label),
-                ),
-            ],
-            onChanged: onRoleFilter,
-          ),
-        ),
+        for (final kind in RoleKind.values)
+          DropdownMenuItem<RoleKind?>(value: kind, child: Text(kind.label)),
       ],
+      onChanged: onChanged,
     );
   }
 }

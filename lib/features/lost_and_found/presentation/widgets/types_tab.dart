@@ -19,22 +19,6 @@ class TypesTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            FilledButton.icon(
-              onPressed: () async {
-                final ItemType? created = await showItemTypeForm(context);
-                if (created != null) {
-                  await ref.read(itemTypesProvider.notifier).add(created);
-                }
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add type'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         types.isEmpty
             ? const AppEmptyState(
                 icon: Icons.category_outlined,

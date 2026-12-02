@@ -1,4 +1,5 @@
 import 'package:flutter_gms_demo/shared/widgets/app_data_table.dart';
+import 'package:flutter_gms_demo/shared/widgets/app_resource_toolbar.dart';
 import 'package:flutter_gms_demo/shared/widgets/app_responsive_dialog.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,20 +45,21 @@ class _RolesPageState extends ConsumerState<RolesPage> {
           'Define role variants and control what each can access. '
           'Role behavior is fixed by "kind"; privileges decide what '
           'screens are reachable.',
-      actions: [
-        if (canManage)
-          FilledButton.icon(
-            onPressed: () => _openForm(context),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Add role'),
-          ),
-      ],
+      primaryAction: canManage
+          ? AppPageAction(
+              label: 'Add role',
+              icon: Icons.add_rounded,
+              onPressed: () => _openForm(context),
+            )
+          : null,
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SearchField(
-            value: _query,
-            onChanged: (String v) => setState(() => _query = v),
+          AppResourceToolbar(
+            searchHint: 'Search roles…',
+            initialSearch: _query,
+            onSearchChanged: (String v) => setState(() => _query = v),
           ),
           const SizedBox(height: 12),
           filtered.isEmpty
@@ -134,24 +136,6 @@ class _RolesPageState extends ConsumerState<RolesPage> {
       destructive: true,
     );
     if (ok) notifier.remove(role.id);
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.value, required this.onChanged});
-
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      onChanged: onChanged,
-      decoration: const InputDecoration(
-        hintText: 'Search by role name or kind…',
-        prefixIcon: Icon(Icons.search_rounded),
-      ),
-    );
   }
 }
 

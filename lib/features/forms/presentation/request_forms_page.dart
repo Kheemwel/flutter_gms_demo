@@ -25,23 +25,18 @@ class RequestFormsPage extends ConsumerWidget {
           'Ask the guidance office to open a home visitation or violation '
           'form. Guidance reviews the request and either approves it '
           '(which creates the form) or explains why it was disapproved.',
-      actions: canRequest
+      primaryActions: canRequest
           ? [
-              FilledButton.icon(
+              AppPageAction(
                 onPressed: () => _request(context, ref, FormType.violation),
-                icon: const Icon(Icons.gavel_rounded),
-                label: const Text('Request violation form'),
+                icon: Icons.gavel_rounded,
+                label: 'Request violation form',
               ),
-              const SizedBox(width: 8),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.tertiary,
-                  foregroundColor: Theme.of(context).colorScheme.onTertiary,
-                ),
+              AppPageAction(
                 onPressed: () =>
                     _request(context, ref, FormType.homeVisitation),
-                icon: const Icon(Icons.home_work_rounded),
-                label: const Text('Request home visitation'),
+                icon: Icons.home_work_rounded,
+                label: 'Request home visitation',
               ),
             ]
           : const [],
@@ -60,7 +55,10 @@ class RequestFormsPage extends ConsumerWidget {
     WidgetRef ref,
     FormType type,
   ) async {
-    final FormRequest? created = await showNewRequestDialog(context, type: type);
+    final FormRequest? created = await showNewRequestDialog(
+      context,
+      type: type,
+    );
     if (created != null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

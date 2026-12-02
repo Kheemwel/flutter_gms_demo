@@ -22,14 +22,13 @@ class AuditTrailPage extends ConsumerWidget {
       subtitle:
           'A chronological record of significant actions. '
           'Entries are append-only except for explicit deletion.',
-      actions: [
-        OutlinedButton.icon(
-          // TODO(assets batch): export to XLSX
+      secondaryActions: [
+        AppPageAction(
           onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Export will land in a later batch.')),
           ),
-          icon: const Icon(Icons.download_rounded),
-          label: const Text('Export'),
+          icon: Icons.download_rounded,
+          label: 'Export',
         ),
       ],
       child: Column(

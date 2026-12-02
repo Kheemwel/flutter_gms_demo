@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/shared/widgets/app_resource_toolbar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,76 +28,78 @@ class OffensesTab extends ConsumerWidget {
       offenseActionByIdProvider,
     );
 
+    final String? catFilter = ref.watch(offenseCategoryFilterProvider);
+    final String? levelFilter = ref.watch(offenseLevelFilterProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                decoration: const InputDecoration(
-                  hintText: 'Search by name, category, description…',
-                  prefixIcon: Icon(Icons.search_rounded),
-                ),
-                onChanged: (v) =>
-                    ref.read(offenseSearchProvider.notifier).state = v,
-              ),
-            ),
-            const SizedBox(width: 12),
+        AppResourceToolbar(
+          searchHint: 'Search by name, category, description…',
+          initialSearch: ref.watch(offenseSearchProvider),
+          onSearchChanged: (v) =>
+              ref.read(offenseSearchProvider.notifier).state = v,
+          inlineFilters: [
             SizedBox(
-              width: 200,
-              child: DropdownButtonFormField<String?>(
-                isExpanded: true,
-                initialValue: ref.watch(offenseCategoryFilterProvider),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.filter_alt_outlined),
-                ),
-                items: [
-                  const DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text(
-                      'All categories',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  for (final c in cats.values)
-                    DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
-                ],
+              width: 190,
+              child: _CategoryDropdown(
+                value: catFilter,
+                cats: cats,
                 onChanged: (v) =>
                     ref.read(offenseCategoryFilterProvider.notifier).state = v,
               ),
             ),
-            const SizedBox(width: 8),
             SizedBox(
-              width: 180,
-              child: DropdownButtonFormField<String?>(
-                isExpanded: true,
-                initialValue: ref.watch(offenseLevelFilterProvider),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.trending_up_rounded),
-                ),
-                items: [
-                  const DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('All levels', overflow: TextOverflow.ellipsis),
-                  ),
-                  for (final l in levels.values)
-                    DropdownMenuItem<String?>(value: l.id, child: Text(l.name)),
-                ],
+              width: 170,
+              child: _LevelDropdown(
+                value: levelFilter,
+                levels: levels,
                 onChanged: (v) =>
                     ref.read(offenseLevelFilterProvider.notifier).state = v,
               ),
             ),
-            const SizedBox(width: 12),
-            FilledButton.icon(
-              onPressed: () async {
-                await showOffenseForm(context);
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add offense'),
-            ),
           ],
+          activeFilters: [
+            if (catFilter != null && cats.containsKey(catFilter))
+              AppActiveFilterChip(
+                label: cats[catFilter]!.name,
+                onDeleted: () =>
+                    ref.read(offenseCategoryFilterProvider.notifier).state =
+                        null,
+              ),
+            if (levelFilter != null && levels.containsKey(levelFilter))
+              AppActiveFilterChip(
+                label: levels[levelFilter]!.name,
+                onDeleted: () =>
+                    ref.read(offenseLevelFilterProvider.notifier).state = null,
+              ),
+          ],
+          mobileFilterSheetBuilder: (sheetContext) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _CategoryDropdown(
+                value: catFilter,
+                cats: cats,
+                onChanged: (v) =>
+                    ref.read(offenseCategoryFilterProvider.notifier).state = v,
+              ),
+              const SizedBox(height: 12),
+              _LevelDropdown(
+                value: levelFilter,
+                levels: levels,
+                onChanged: (v) =>
+                    ref.read(offenseLevelFilterProvider.notifier).state = v,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: const Text('Apply'),
+              ),
+            ],
+          ),
         ),
+
         const SizedBox(height: 12),
         AppDataTable<Offense>(
           columns: [
@@ -184,6 +187,72 @@ class OffensesTab extends ConsumerWidget {
     if (ok) {
       await ref.read(offensesProvider.notifier).delete(o.id);
     }
+  }
+}
+
+class _LevelDropdown extends StatelessWidget {
+  const _LevelDropdown({
+    required this.value,
+    required this.levels,
+    required this.onChanged,
+  });
+
+  final String? value;
+  final Map<String, OffenseLevel> levels;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String?>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Offense Level',
+        prefixIcon: Icon(Icons.filter_alt_outlined),
+      ),
+      items: [
+        const DropdownMenuItem<String?>(
+          value: null,
+          child: Text('All  levels'),
+        ),
+        for (final level in levels.values)
+          DropdownMenuItem<String?>(value: level.id, child: Text(level.name)),
+      ],
+      onChanged: onChanged,
+    );
+  }
+}
+
+class _CategoryDropdown extends StatelessWidget {
+  const _CategoryDropdown({
+    required this.value,
+    required this.cats,
+    required this.onChanged,
+  });
+
+  final String? value;
+  final Map<String, OffenseCategory> cats;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String?>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Offense Category',
+        prefixIcon: Icon(Icons.filter_alt_outlined),
+      ),
+      items: [
+        const DropdownMenuItem<String?>(
+          value: null,
+          child: Text('All categories'),
+        ),
+        for (final cat in cats.values)
+          DropdownMenuItem<String?>(value: cat.id, child: Text(cat.name)),
+      ],
+      onChanged: onChanged,
+    );
   }
 }
 

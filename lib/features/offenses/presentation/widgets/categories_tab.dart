@@ -19,26 +19,6 @@ class CategoriesTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            FilledButton.icon(
-              onPressed: () async {
-                final OffenseCategory? created = await showOffenseCategoryForm(
-                  context,
-                );
-                if (created != null) {
-                  await ref
-                      .read(offenseCategoriesProvider.notifier)
-                      .add(created);
-                }
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add category'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         AppDataTable<OffenseCategory>(
           columns: [
             AppDataTableColumn(

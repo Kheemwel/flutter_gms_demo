@@ -19,22 +19,6 @@ class TagsTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            FilledButton.icon(
-              onPressed: () async {
-                final ItemTag? created = await showItemTagForm(context);
-                if (created != null) {
-                  await ref.read(itemTagsProvider.notifier).add(created);
-                }
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add tag'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         tags.isEmpty
             ? const AppEmptyState(
                 icon: Icons.priority_high_rounded,

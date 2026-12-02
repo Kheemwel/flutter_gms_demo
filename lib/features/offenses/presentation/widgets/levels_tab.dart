@@ -20,24 +20,6 @@ class LevelsTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            FilledButton.icon(
-              onPressed: () async {
-                final OffenseLevel? created = await showOffenseLevelForm(
-                  context,
-                );
-                if (created != null) {
-                  await ref.read(offenseLevelsProvider.notifier).add(created);
-                }
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add level'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         AppDataTable<OffenseLevel>(
           columns: [
             AppDataTableColumn(

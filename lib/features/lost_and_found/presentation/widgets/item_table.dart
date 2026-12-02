@@ -25,27 +25,12 @@ class ItemTable extends ConsumerWidget {
     final Map<String, ItemType> typeById = ref.watch(itemTypeByIdProvider);
     final Map<String, ItemTag> tagById = ref.watch(itemTagByIdProvider);
 
-    final bool canAdd = ref.can(Privilege.addLostAndFound);
     final bool canEdit = ref.can(Privilege.editLostAndFound);
     final bool canDelete = ref.can(Privilege.deleteLostAndFound);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canAdd && tab == LostFoundTab.found)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              FilledButton.icon(
-                onPressed: () async {
-                  await showItemForm(context);
-                },
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Add item'),
-              ),
-            ],
-          ),
-        if (canAdd && tab == LostFoundTab.found) const SizedBox(height: 12),
         AppDataTable<LostAndFoundItem>(
           columns: [
             AppDataTableColumn(

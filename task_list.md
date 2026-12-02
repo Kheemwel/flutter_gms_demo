@@ -97,7 +97,7 @@ Goal: the app should be usable on mobile-width viewports (phones and small table
 - [x] **Sidebar collapses on narrow viewports.** Below a breakpoint (~900px), replace the persistent 260px sidebar with either a `Drawer` opened by a hamburger icon in the top bar, or a `NavigationBar` at the bottom. Pick one and be consistent — do not mix.
 - [x] **Top bar adapts.** At mobile widths, collapse the user name + email next to the avatar (hide them, leave the avatar + dropdown). Help and notification icons stay. Hamburger (if using Drawer) gets added to the leading edge.
 - [ ] **Content area expands** to fill the freed-up width when the sidebar collapses.
-- [x] **Responsive page header & whole-page scrolling (`AppPageScaffold` + `AppTabs`)** — `AppPageScaffold` stacks `actions` below the title/subtitle below 600px using `Wrap` and wraps the page body in `SingleChildScrollView`; `AppTabs` renders the active tab directly instead of `TabBarView`, and feature pages/tabs drop vertical `Expanded` wrappers so headers scroll away on small screens without nested-scroll or unbounded-height conflicts.
+- [x] **Responsive page actions & resource toolbars (`AppPageScaffold` + `AppFabMenu` + `AppResourceToolbar`)** — `AppPageScaffold` separates `primaryAction`/`primaryActions` (header `FilledButton`s on desktop, FAB or `AppFabMenu` speed-dial on mobile) and `secondaryActions` (overflow `⋮` menu on mobile); `AppTabs` exposes `onTabChanged` for tab-aware primary actions; `AppResourceToolbar` pairs bounded search + inline filters on wide viewports with a filter bottom sheet + active `InputChip`s below `AppBreakpoints.compactMaxWidth` (768px). Migrated `user_accounts_page.dart`, `roles_page.dart`, `audit_trail_page.dart`, `students_page.dart`, `lost_and_found_page.dart` (+ `item_table.dart`, `types_tab.dart`, `tags_tab.dart`), `offenses_page.dart` (+ `offenses_tab.dart`, `categories_tab.dart`, `levels_tab.dart`, `actions_tab.dart`), `forms_page.dart`, `request_forms_page.dart`, and `guidance_program_page.dart` (+ `schedule_tags_tab.dart`).
 
 ### Tables
 
@@ -122,7 +122,7 @@ Goal: the app should be usable on mobile-width viewports (phones and small table
 
 - [ ] **Login page** — form fields stack, buttons remain full-width, no overflow.
 - [ ] **Dashboard** — KPI strip wraps to 2 columns (or 1) below ~600px instead of forcing 3 across.
-- [ ] **User Accounts** — filters row (search + role dropdown) stacks vertically below ~600px.
+- [x] **User Accounts** — migrated to `AppPageScaffold` (`primaryAction` / `secondaryActions`) and `AppResourceToolbar` (search + role filter bottom sheet below 768px).
 - [x] **Forms list** — already uses `AppDataTable` with `mobileTileBuilder`; spot-check at 375×812 and 768×1024.
 - [ ] **Profile page** — form fields and cards stack, no overflow.
 - [x] **Audit Trail** — already uses `AppDataTable` with `mobileTileBuilder`; spot-check at 375×812 and 768×1024.
