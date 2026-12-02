@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/core/responsive/breakpoints.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +29,10 @@ class CalendarTab extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bool isSmall = constraints.maxWidth < 720;
-        final bool isShort = constraints.maxHeight < 520;
+        final bool isSmall =
+            constraints.maxWidth < AppBreakpoints.compactMaxWidth;
+        final bool isShort =
+            constraints.maxHeight < AppBreakpoints.wideMinWidth;
         final double cardPadding = isShort ? 12 : 16;
         final double gap = isShort ? 10 : 16;
 

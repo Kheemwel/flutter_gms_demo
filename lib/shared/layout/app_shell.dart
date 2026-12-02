@@ -1,6 +1,7 @@
 import 'package:flutter_gms_demo/core/extensions/theme_x.dart';
 import 'package:flutter_gms_demo/core/models/privilege.dart';
 import 'package:flutter_gms_demo/core/models/site_content.dart';
+import 'package:flutter_gms_demo/core/responsive/breakpoints.dart';
 import 'package:flutter_gms_demo/core/utilities/logo_palette.dart';
 import 'package:flutter_gms_demo/features/content_management/providers/site_content_notifier.dart';
 import 'package:flutter_gms_demo/features/notifications/providers/notifications_notifier.dart';
@@ -11,10 +12,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_gms_demo/core/models/user_account.dart';
 import 'package:flutter_gms_demo/features/auth/providers/auth_notifier.dart';
 import 'package:flutter_gms_demo/features/roles/providers/role_providers.dart';
-
-/// Width at and above which the sidebar is persistent. Below this,
-/// the sidebar becomes a modal drawer opened from the top bar.
-const double _kSidebarBreakpoint = 900;
 
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.child});
@@ -27,7 +24,7 @@ class AppShell extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bool isWide = constraints.maxWidth >= _kSidebarBreakpoint;
+        final bool isWide = constraints.maxWidth >= AppBreakpoints.wideMinWidth;
 
         if (isWide) {
           // Desktop / wide tablet: persistent sidebar.
@@ -415,7 +412,7 @@ class _TopBar extends ConsumerWidget {
                   ),
                 ),
                 // On narrow viewports, hide name + email to save space.
-                if (MediaQuery.of(context).size.width >= 600) ...[
+                if (!context.isMobile) ...[
                   const SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

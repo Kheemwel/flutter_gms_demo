@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 /// Material 3 compact window size threshold.
 abstract final class AppBreakpoints {
   static const double mobileMaxWidth = 600;
+  static const double compactMaxWidth = 768;
+  static const double wideMinWidth = 900;
   static const double tabletMaxWidth = 1024;
 }
 

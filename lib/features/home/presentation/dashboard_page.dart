@@ -1,4 +1,5 @@
 import 'package:flutter_gms_demo/core/models/user_role.dart';
+import 'package:flutter_gms_demo/core/responsive/breakpoints.dart';
 import 'package:flutter_gms_demo/features/forms/providers/form_requests_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Form;
@@ -617,7 +618,7 @@ class _TwoColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 900) {
+        if (constraints.maxWidth < AppBreakpoints.wideMinWidth) {
           return Column(children: [left, const SizedBox(height: 16), right]);
         }
         return Row(

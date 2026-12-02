@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/core/responsive/breakpoints.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,8 +9,6 @@ import 'package:flutter_gms_demo/features/help/data/help_content.dart';
 import 'package:flutter_gms_demo/features/help/presentation/widgets/help_content_pane.dart';
 import 'package:flutter_gms_demo/features/help/presentation/widgets/help_nav_pane.dart';
 import 'package:flutter_gms_demo/shared/widgets/app_page_scaffold.dart';
-
-const double _kHelpBreakpoint = 900;
 
 class HelpPage extends HookConsumerWidget {
   const HelpPage({super.key});
@@ -118,7 +117,8 @@ class HelpPage extends HookConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bool isNarrow = constraints.maxWidth < _kHelpBreakpoint;
+        final bool isNarrow =
+            constraints.maxWidth < AppBreakpoints.wideMinWidth;
 
         return AppPageScaffold(
           title: 'User Manual',

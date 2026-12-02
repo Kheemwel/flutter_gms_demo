@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/core/responsive/breakpoints.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_gms_demo/core/extensions/theme_x.dart';
 
@@ -15,13 +16,12 @@ class AppPageScaffold extends StatelessWidget {
   final List<Widget> actions;
   final Widget child;
 
-  static const double _mobileBreakpoint = 600;
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bool isNarrow = constraints.maxWidth < _mobileBreakpoint;
+        final bool isNarrow =
+            constraints.maxWidth < AppBreakpoints.mobileMaxWidth;
 
         final Widget titleBlock = Column(
           crossAxisAlignment: CrossAxisAlignment.start,

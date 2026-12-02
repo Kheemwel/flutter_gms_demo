@@ -1,3 +1,4 @@
+import 'package:flutter_gms_demo/core/responsive/breakpoints.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,7 +33,7 @@ class AppDataTable<T> extends HookWidget {
     this.mobileTileBuilder,
     this.pageSizeOptions = const [10, 25, 50],
     this.initialPageSize = 10,
-    this.mobileBreakpoint = 768,
+    this.mobileBreakpoint = AppBreakpoints.compactMaxWidth,
   });
 
   final List<AppDataTableColumn<T>> columns;
